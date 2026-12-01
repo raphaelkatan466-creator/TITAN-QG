@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TITAN QG — Plateforme Sportive & RPG</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  :root {
+    --bg1: #dbeafe; --bg2: #e0e7ff; --bg3: #ffedd5;
+    --ban1: #1e3a8a; --ban2: #2563eb; --ban3: #0284c7;
+    --accent: #2563eb; --badge: #fde047; --card: #ffffff; --text: #0f172a;
+  }
+  body.or { --bg1: #fef9c3; --bg2: #ffedd5; --bg3: #fef08a; --ban1: #78350f; --ban2: #d97706; --ban3: #eab308; --accent: #b45309; --badge: #fff; }
+  body.cyan { --bg1: #cffafe; --bg2: #e0f2fe; --bg3: #d1fae5; --ban1: #164e63; --ban2: #0891b2; --ban3: #06b6d4; --accent: #0e7490; --badge: #a5f3fc; }
+  body.volcan { --bg1: #fee2e2; --bg2: #ffedd5; --bg3: #fef3c7; --ban1: #7f1d1d; --ban2: #dc2626; --ban3: #ea580c; --accent: #dc2626; --badge: #fde047; }
+  body.ninja { --bg1: #d1fae5; --bg2: #dcfce7; --bg3: #ecfccb; --ban1: #064e3b; --ban2: #059669; --ban3: #10b981; --accent: #047857; --badge: #fde047; }
+  body.neon { --bg1: #e0e7ff; --bg2: #f3e8ff; --bg3: #fae8ff; --ban1: #3b0764; --ban2: #7e22ce; --ban3: #ec4899; --accent: #9333ea; --badge: #38bdf8; }
+
+  body {
+    margin: 0; color: var(--text); overflow-x: hidden;
+    background: linear-gradient(-45deg, var(--bg1), #f8fafc, var(--bg2), var(--bg3));
+    background-size: 400% 400%; animation: stadiumFlow 7s ease infinite;
+  }
+  @keyframes stadiumFlow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .wrap { max-width: 980px; margin: auto; padding: 14px; }
+  .hidden { display: none !important; }
+
+  .banner {
+    background: linear-gradient(135deg, var(--ban1), var(--ban2), var(--ban3));
+    color: #fff; border-radius: 28px; padding: 22px; margin-bottom: 16px;
+    position: relative; overflow: hidden; border: 3px solid rgba(255,255,255,0.65);
+    animation: bannerPulse 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes bannerPulse { from { box-shadow: 0 14px 32px rgba(15,23,42,0.28); } to { box-shadow: 0 22px 48px rgba(249,115,22,0.52); border-color: var(--badge); } }
+  .banner::before {
+    content: ""; position: absolute; inset: -50%;
+    background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.26) 15%, transparent 30%, rgba(253,224,71,0.22) 50%, transparent 70%);
+    animation: radarSpin 5.5s linear infinite; pointer-events: none;
+  }
+  @keyframes radarSpin { to { transform: rotate(360deg); } }
+
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; }
+  .o1 { width: 10px; height: 10px; left: 12%; bottom: 0; background: #fde047; animation: orbRise 2.6s infinite ease-out; }
+  .o2 { width: 8px; height: 8px; left: 48%; bottom: 0; background: #38bdf8; animation: orbRise 2.2s infinite 0.8s ease-out; }
+  .o3 { width: 12px; height: 12px; left: 82%; bottom: 0; background: #fb923c; animation: orbRise 3s infinite 1.4s ease-out; }
+  @keyframes orbRise { 0% { transform: translateY(0) scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-170px) scale(1.7); opacity: 0; } }
+
+  .banner-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; gap: 12px; }
+  .banner h1 {
+    margin: 0; font-size: 1.75rem; text-transform: uppercase;
+    background: linear-gradient(90deg, #fff 0%, #fde047 50%, #fff 100%);
+    background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: titleShine 2.3s linear infinite;
+  }
+  @keyframes titleShine { to { background-position: 200% center; } }
+  .svg-hero { animation: heroBounce 1.15s infinite alternate cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45)); }
+  @keyframes heroBounce { from { transform: translateY(0) scale(1) rotate(-6deg); } to { transform: translateY(-8px) scale(1.16) rotate(6deg); } }
+
+  .rank-banner {
+    display: inline-block; margin-top: 10px; padding: 7px 16px; border-radius: 999px;
+    background: rgba(15,23,42,0.58); border: 2px solid #fde047; color: #fef08a;
+    font-weight: 900; font-size: 0.96rem; position: relative; z-index: 2;
+  }
+  .hud-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; position: relative; z-index: 2; align-items: center; }
+  .hud-chip {
+    display: flex; align-items: center; gap: 6px; background: rgba(15,23,42,0.45);
+    border: 2px solid rgba(255,255,255,0.65); padding: 7px 14px; border-radius: 999px; font-weight: 900; font-size: 0.88rem;
+  }
+  .hud-chip.gold { border-color: #fde047; color: #fef08a; }
+  .hud-chip.fire { border-color: #fb923c; background: rgba(234,88,12,0.4); color: #ffedd5; animation: firePulse 1.2s infinite alternate; }
+  @keyframes firePulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+  .xp-track { margin-top: 12px; height: 14px; background: rgba(15,23,42,0.45); border-radius: 999px; padding: 2px; border: 1.5px solid rgba(255,255,255,0.5); position: relative; z-index: 2; overflow: hidden; }
+  .xp-fill { height: 100%; width: 10%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #fde047, #f97316); transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .panel { background: var(--card); border-radius: 24px; padding: 20px; margin-bottom: 16px; border: 2px solid #e2e8f0; box-shadow: 0 10px 28px rgba(15,23,42,0.08); }
+  .panel h2 { margin-top: 0; font-size: 1.28rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+
+  .tabs { display: flex; gap: 7px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 12px; }
+  .tab-btn {
+    flex: 1; min-width: 102px; text-align: center; cursor: pointer;
+    padding: 13px 8px; border-radius: 16px; border: 2px solid #cbd5e1;
+    background: #fff; color: #0f172a; font-weight: 900; font-size: 0.85rem;
+    box-shadow: 0 5px 0 #cbd5e1; transition: 0.2s; animation: tabWave 3s ease-in-out infinite;
+  }
+  .tab-btn:nth-child(2){animation-delay:.3s} .tab-btn:nth-child(3){animation-delay:.6s} .tab-btn:nth-child(4){animation-delay:.9s} .tab-btn:nth-child(5){animation-delay:1.2s}
+  @keyframes tabWave { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); animation: none; }
+  .view { display: none; animation: pageBoom 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .view.active { display: block; }
+  @keyframes pageBoom { 0% { opacity: 0; transform: scale(0.9) translateY(22px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .card {
+    border: 2.5px solid #e2e8f0; border-radius: 18px; padding: 15px; margin-bottom: 12px;
+    background: #f8fafc; position: relative; transition: 0.3s; overflow: hidden;
+  }
+  .card.done {
+    border-color: #16a34a; background: linear-gradient(135deg, #dcfce7, #fef9c3, #f0fdf4);
+    animation: shockCard 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes shockCard {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(249,115,22,0.9), 0 0 0 0 rgba(37,99,235,0.8); }
+    50% { transform: scale(1.03); box-shadow: 0 0 0 16px rgba(249,115,22,0), 0 0 0 8px rgba(37,99,235,0.4); }
+    100% { transform: scale(1); }
+  }
+  .tip-box {
+    margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #eff6ff;
+    border-left: 4px solid var(--accent); font-size: 0.86rem; color: #1e3a8a; font-weight: 700;
+  }
+  .warmup-box {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #fdba74;
+    border-radius: 18px; padding: 14px; margin-bottom: 14px;
+  }
+
+  .btn-action {
+    display: inline-block; margin-top: 8px; margin-right: 6px; padding: 9px 14px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--ban2), var(--ban3)); color: #fff;
+    font-weight: 900; font-size: 0.84rem; cursor: pointer; box-shadow: 0 4px 0 rgba(15,23,42,0.25);
+  }
+  .btn-action:active { transform: translateY(3px); box-shadow: none; }
+  .btn-action.done-btn { background: #16a34a; cursor: default; }
+  .btn-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+  .btn-chest {
+    width: 100%; padding: 14px; font-size: 1rem; border-radius: 16px; margin-top: 10px;
+    background: linear-gradient(90deg, #eab308, #f97316, #eab308); background-size: 200% auto;
+    animation: titleShine 1.8s linear infinite, chestShake 1.4s infinite; color: #0f172a; font-weight: 900; border: 2px solid #fff; cursor: pointer;
+  }
+  @keyframes chestShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-2deg)} 75%{transform:rotate(2deg)} }
+
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+    width: 100%; padding: 12px; margin: 5px 0 12px; border-radius: 12px;
+    border: 2px solid #cbd5e1; font-size: 0.98rem; font-weight: 700;
+  }
+  .sub { font-size: 0.9rem; color: #475569; line-height: 1.45; }
+
+  .timer-box {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 18px; margin-bottom: 14px;
+  }
+  .timer-display { font-size: 1.7rem; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+  .stat-card { background: linear-gradient(135deg, #eff6ff, #fff); border: 2.5px solid #bfdbfe; border-radius: 18px; padding: 15px; text-align: center; }
+  .stat-val { font-size: 1.65rem; font-weight: 900; color: var(--accent); margin: 6px 0; }
+
+  /* VITRINE DE TROPHÉES */
+  .trophy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+  .trophy { border: 2px solid #e2e8f0; border-radius: 16px; padding: 12px; text-align: center; background: #f8fafc; opacity: 0.55; }
+  .trophy.unlocked { opacity: 1; border-color: #eab308; background: linear-gradient(135deg, #fefce8, #fff); box-shadow: 0 6px 16px rgba(234,179,8,0.22); }
+
+  /* PODIUM & COMMUNAUTÉ */
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 18px 0 22px; text-align: center; }
+  .pod-col { flex: 1; border-radius: 18px 18px 10px 10px; padding: 12px 8px; color: #0f172a; font-weight: 900; border: 2.5px solid #fff; box-shadow: 0 10px 22px rgba(15,23,42,0.15); }
+  .pod-1 { background: linear-gradient(180deg, #fef08a, #facc15); min-height: 155px; animation: podGlow 2s infinite alternate; }
+  .pod-2 { background: linear-gradient(180deg, #f1f5f9, #cbd5e1); min-height: 125px; }
+  .pod-3 { background: linear-gradient(180deg, #fed7aa, #fb923c); min-height: 105px; }
+  @keyframes podGlow { from { transform: translateY(0); } to { transform: translateY(-6px); box-shadow: 0 14px 28px rgba(234,179,8,0.55); } }
+  .title-tag { display: inline-block; background: #0f172a; color: #fde047; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; margin-top: 3px; }
+
+  .leader-row {
+    display: flex; justify-content: space-between; align-items: center; padding: 12px 15px;
+    border-radius: 14px; background: #f8fafc; border: 2px solid #e2e8f0; margin-bottom: 8px; font-weight: 800;
+  }
+  .leader-row.me { border-color: #eab308; background: #fefce8; }
+
+  .spark-pop {
+    position: fixed; pointer-events: none; font-size: 1.5rem; font-weight: 900; z-index: 9999;
+    animation: flyPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes flyPop { 0% { opacity: 1; transform: translate(0,0) scale(0.5); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.6) rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <div class="banner-top">
+      <div>
+        <h1>TITAN QG</h1>
+        <div style="font-weight:800; margin-top:4px; opacity:0.95;">Plateforme Sportive & RPG Multi-Joueurs</div>
+      </div>
+      <div id="heroAvatar" class="svg-hero"></div>
+    </div>
+    <div id="hudZone" class="hidden">
+      <div class="rank-banner" id="rankLabel">🥉 RECRUE DE L'ARÈNE</div>
+      <div class="hud-bar">
+        <div class="hud-chip"><span><strong id="pseudoDisplay">-</strong> <span class="title-tag" id="titleDisplay">Recrue</span></span></div>
+        <div class="hud-chip"><span>⚡ <span id="xpVal">0</span> XP</span></div>
+        <div class="hud-chip gold"><span>🪙 <span id="orVal">0</span> Or</span></div>
+        <div class="hud-chip fire"><span>🔥 Série : <span id="streakVal">1</span> j</span></div>
+        <button class="btn-action btn-orange" style="margin:0; padding:6px 12px;" onclick="logoutUser()">Quitter</button>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xpBar"></div></div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 1 : CONNEXION / INSCRIPTION ANONYME -->
+  <div id="authScreen" class="panel">
+    <h2>Connexion ou Création de Compte Anonyme</h2>
+    <p class="sub">Ton adresse e-mail reste 100 % privée. Seul ton <strong>Pseudo public</strong> apparaît dans le classement mondial !</p>
+    <label><strong>Pseudo public (visible dans le classement) :</strong></label>
+    <input type="text" id="authPseudo" placeholder="Ex : TitanPro, IronWolf, NovaFit...">
+    <label><strong>Adresse E-mail (privée) :</strong></label>
+    <input type="email" id="authEmail" placeholder="ton.email@exemple.com">
+    <label><strong>Mot de passe (6 caractères minimum) :</strong></label>
+    <input type="password" id="authPass" placeholder="••••••••">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn-action" onclick="registerUser()">Créer mon compte</button>
+      <button class="btn-action btn-orange" onclick="loginUser()">Se connecter</button>
+    </div>
+    <p id="authMsg" style="color:#dc2626; font-weight:800; margin-top:10px;"></p>
+  </div>
+
+  <!-- ÉCRAN 2 : QUIZ UNIVERSEL EN 6 QUESTIONS -->
+  <div id="quizScreen" class="panel hidden">
+    <h2>Quiz de Profil (6 Questions) — Programme Sur-Mesure</h2>
+    <p class="sub">Réponds à ces 6 questions générales pour générer ton programme personnalisé :</p>
+    <label><strong>1. Ta tranche d'âge :</strong></label>
+    <select id="qAge">
+      <option value="ado">Moins de 16 ans (Progression maîtrisée & sécurité articulaire)</option>
+      <option value="junior">16 à 18 ans (Développement force & athlétique)</option>
+      <option value="adulte">19 ans et plus (Programme complet)</option>
+    </select>
+    <label><strong>2. Ton objectif principal :</strong></label>
+    <select id="qGoal">
+      <option value="force">Force pure & Puissance musculaire</option>
+      <option value="explosif">Explosivité, Vitesse & Agilité</option>
+      <option value="esthetique">Prise de muscle & Posture athlétique</option>
+      <option value="cardio">Endurance, Cardio & Condition physique</option>
+    </select>
+    <label><strong>3. Ton niveau sportif actuel :</strong></label>
+    <select id="qLevel">
+      <option value="debutant">Débutant (reprise ou moins de 10 pompes d'affilée)</option>
+      <option value="inter">Intermédiaire (pratique régulière, 10 à 25 pompes)</option>
+      <option value="avance">Confirmé (sportif entraîné, 25+ pompes / 8+ tractions)</option>
+    </select>
+    <label><strong>4. Combien de jours par semaine peux-tu t'entraîner ?</strong></label>
+    <select id="qDays">
+      <option value="3">3 jours par semaine</option>
+      <option value="4">4 jours par semaine</option>
+      <option value="5" selected>5 jours par semaine</option>
+    </select>
+    <label><strong>5. Ta préférence d'entraînement :</strong></label>
+    <select id="qSport">
+      <option value="mixte">Équilibre Musculation + Cardio / Mobilité</option>
+      <option value="full_muscu">Priorité Renforcement Musculaire</option>
+      <option value="full_cardio">Priorité Cardio & Endurance</option>
+    </select>
+    <label><strong>6. Matériel à ta disposition :</strong></label>
+    <select id="qGear">
+      <option value="poids_corps">Aucun matériel (100 % poids du corps)</option>
+      <option value="barre_elastique">Barre de traction, Élastiques ou Haltères</option>
+    </select>
+    <button class="btn-action" onclick="finishQuiz()">Générer mon Programme Parfait !</button>
+  </div>
+  <div id="appScreen" class="hidden">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('profil', this)">1. Planning & Quêtes</button>
+      <button class="tab-btn" onclick="openTab('seanceA', this)">2. Séance A</button>
+      <button class="tab-btn" onclick="openTab('seanceB', this)">3. Séance B</button>
+      <button class="tab-btn" onclick="openTab('records', this)">4. Trophées & Shop</button>
+      <button class="tab-btn" onclick="openTab('live', this)">5. Rangs Live 🌍</button>
+    </div>
+
+    <div id="profil" class="view active">
+      <div class="panel">
+        <h2>🔥 Quêtes du Jour & Coffre Mystère</h2>
+        <div id="dailyList"></div>
+        <button class="btn-action btn-orange" onclick="resetDaily()">☀️ Valider ma journée (+1 Série si 3/3)</button>
+        <button id="chestBtn" class="btn-chest hidden" onclick="openMysteryChest(event)">🎁 OUVRIR MON COFFRE MYSTÈRE DE SÉRIE !</button>
+      </div>
+
+      <div class="panel">
+        <h2>Ton Planning Sur-Mesure (<span id="weekCount">0</span>/<span id="weekTotal">5</span>)</h2>
+        <div class="tip-box" id="programAdvice" style="margin-bottom:12px;"></div>
+        <div id="weekList"></div>
+        <div style="margin-top:10px;">
+          <button class="btn-action btn-orange" onclick="resetWeek()">🔄 Nouvelle Semaine</button>
+          <button class="btn-action" onclick="reopenQuiz()">⚙️ Modifier mes 6 réponses</button>
+          <button class="btn-action" onclick="shareCard()">📋 Copier ma Carte de Guerrier</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="seanceA" class="view">
+      <div class="panel">
+        <h2>SÉANCE A — Force & Fondation</h2>
+        <div class="warmup-box">
+          <strong>⚡ Échauffement Guidé (3 min) :</strong> 30s rotations poignets/épaules + 15 squats lents + 10 pompes contre un mur.
+          <br><button class="btn-action btn-orange" onclick="startTimer('timerA', 180)">Lancer Chrono Échauffement (3m)</button>
+        </div>
+        <div class="timer-box">
+          <div><strong>Chrono Repos (avec Bip) :</strong> <span class="timer-display" id="timerA">00:00</span></div>
+          <div>
+            <button class="btn-action" onclick="startTimer('timerA', 60)">1m00</button>
+            <button class="btn-action" onclick="startTimer('timerA', 90)">1m30</button>
+            <button class="btn-action btn-orange" onclick="stopTimer('timerA')">Stop</button>
+          </div>
+        </div>
+        <div id="listA"></div>
+      </div>
+    </div>
+
+    <div id="seanceB" class="view">
+      <div class="panel">
+        <h2>SÉANCE B — Haut du Corps & Explosivité</h2>
+        <div class="warmup-box">
+          <strong>⚡ Échauffement Guidé (3 min) :</strong> 30s cercles de bras + 15 montées de genoux + 20s gainage léger.
+          <br><button class="btn-action btn-orange" onclick="startTimer('timerB', 180)">Lancer Chrono Échauffement (3m)</button>
+        </div>
+        <div class="timer-box">
+          <div><strong>Chrono Repos (avec Bip) :</strong> <span class="timer-display" id="timerB">00:00</span></div>
+          <div>
+            <button class="btn-action" onclick="startTimer('timerB', 60)">1m00</button>
+            <button class="btn-action" onclick="startTimer('timerB', 90)">1m30</button>
+            <button class="btn-action" onclick="startTimer('timerB', 120)">2m00</button>
+            <button class="btn-action btn-orange" onclick="stopTimer('timerB')">Stop</button>
+          </div>
+        </div>
+        <div id="listB"></div>
+      </div>
+    </div>
+    <div id="records" class="view">
+      <div class="panel">
+        <h2>🏅 Vitrine des Trophées & Succès</h2>
+        <div class="trophy-grid" id="trophyGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h2>🏆 Mes Records Personnels (+50 XP par record)</h2>
+        <div class="stat-grid">
+          <div class="stat-card"><strong>Tractions</strong><div class="stat-val"><span id="recTrac">0</span> reps</div><input type="number" id="inTrac" placeholder="Nouveau"><button class="btn-action" onclick="saveRec('trac','inTrac')">Valider</button></div>
+          <div class="stat-card"><strong>Pompes</strong><div class="stat-val"><span id="recPomp">0</span> reps</div><input type="number" id="inPomp" placeholder="Nouveau"><button class="btn-action" onclick="saveRec('pomp','inPomp')">Valider</button></div>
+          <div class="stat-card"><strong>Gainage / Suspension</strong><div class="stat-val"><span id="recServ">0</span> sec</div><input type="number" id="inServ" placeholder="Nouveau"><button class="btn-action" onclick="saveRec('serv','inServ')">Valider</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🦾 Boutique : Avatars SVG de Héros</h2>
+        <div id="shopAvatars"></div>
+      </div>
+      <div class="panel">
+        <h2>🎨 Boutique : 6 Thèmes de Design</h2>
+        <div id="shopThemes"></div>
+      </div>
+      <div class="panel">
+        <h2>🎖️ Boutique : Titres Honorifiques</h2>
+        <div id="shopTitles"></div>
+      </div>
+    </div>
+
+    <div id="live" class="view">
+      <div class="panel">
+        <h2>🔥 Défi Communautaire Mondial (Objectif : 25 000 XP)</h2>
+        <p class="sub">Total cumulé par tous les joueurs : <strong id="globalXpText">0</strong> / 25 000 XP</p>
+        <div class="xp-track" style="background:#e2e8f0;"><div class="xp-fill" id="globalXpBar"></div></div>
+      </div>
+
+      <div class="panel">
+        <h2>🌍 Podium & Classement Mondial en Direct</h2>
+        <div style="margin-bottom:12px;">
+          <button class="btn-action" onclick="setSort('xp')">Trier par XP ⚡</button>
+          <button class="btn-action btn-orange" onclick="setSort('streak')">Trier par Série 🔥</button>
+          <button class="btn-action" onclick="setSort('trac')">Record Tractions 💪</button>
+        </div>
+        <div class="podium" id="podiumZone"></div>
+        <div id="leaderboardList">Chargement du classement en direct...</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
+import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, onSnapshot } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDRti7BqxtJ2TKc0Pm3eatxr1fVlB0boyo",
+  authDomain: "://firebaseapp.com",
+  projectId: "titan-qg",
+  storageBucket: "titan-qg.firebasestorage.app",
+  messagingSenderId: "120031730150",
+  appId: "1:120031730150:web:736a6586727298878d5e27"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let userData = null;
+let allPlayers = [];
+let sortMode = 'xp';
+
+function getRank(xp) {
+  if (xp >= 2000) return "👑 TITAN LÉGENDAIRE";
+  if (xp >= 1000) return "🥇 CHAMPION DU DOJO";
+  if (xp >= 400) return "🥈 GUERRIER ATHLÈTE";
+  return "🥉 RECRUE DE L'ARÈNE";
+}
+
+window.registerUser = async () => {
+  const pseudo = document.getElementById('authPseudo').value.trim();
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  if (!pseudo) return document.getElementById('authMsg').textContent = "Choisis un pseudo public !";
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const freshData = {
+      pseudo, xp: 0, or: 80, streak: 1, chestReady: false, rank: "🥉 RECRUE DE L'ARÈNE",
+      theme: 'classique', unlockedThemes: ['classique'],
+      title: 'Recrue', unlockedTitles: ['Recrue'],
+      avatar: 'bras', unlockedAvatars: ['bras'],
+      quizDone: false, age: 'ado', goal: 'force', level: 'debutant', days: '5', sport: 'mixte', gear: 'barre_elastique',
+      daily: [false, false, false],
+      week: [false, false, false, false, false],
+      exA: [false, false, false, false], exB: [false, false, false, false],
+      rec: { trac: 0, pomp: 0, serv: 0 }
+    };
+    await setDoc(doc(db, "players", cred.user.uid), freshData);
+  } catch (e) { document.getElementById('authMsg').textContent = "Erreur : " + e.message; }
+};
+
+window.loginUser = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, document.getElementById('authEmail').value.trim(), document.getElementById('authPass').value);
+  } catch (e) { document.getElementById('authMsg').textContent = "Connexion impossible : vérifie ton e-mail et ton mot de passe."; }
+};
+
+window.logoutUser = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if (!user) {
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('hudZone').classList.add('hidden');
+    return;
+  }
+  const snap = await getDoc(doc(db, "players", user.uid));
+  userData = snap.data();
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('hudZone').classList.remove('hidden');
+  if (!userData.quizDone) {
+    document.getElementById('quizScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+  } else {
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    window.renderApp();
+  }
+});
+
+const qLive = query(collection(db, "players"), orderBy("xp", "desc"), limit(50));
+onSnapshot(qLive, (snapshot) => {
+  allPlayers = [];
+  let totalXp = 0;
+  snapshot.forEach(d => {
+    const data = d.data();
+    totalXp += (data.xp || 0);
+    allPlayers.push({ id: d.id, ...data });
+  });
+  document.getElementById('globalXpText').textContent = totalXp;
+  document.getElementById('globalXpBar').style.width = Math.min(100, (totalXp / 25000) * 100) + '%';
+  window.renderLeaderboard();
+});
+
+window.setSort = (mode) => { sortMode = mode; window.renderLeaderboard(); };
+
+window.renderLeaderboard = () => {
+  const sorted = [...allPlayers].sort((a, b) => {
+    if (sortMode === 'streak') return (b.streak || 0) - (a.streak || 0);
+    if (sortMode === 'trac') return ((b.rec && b.rec.trac) || 0) - ((a.rec && a.rec.trac) || 0);
+    return (b.xp || 0) - (a.xp || 0);
+  });
+  const valLabel = (p) => sortMode === 'streak' ? (p.streak || 1) + ' j 🔥' : sortMode === 'trac' ? ((p.rec && p.rec.trac) || 0) + ' tractions' : (p.xp || 0) + ' XP';
+
+  const p1 = sorted || { pseudo: '-', title: '-' };
+  const p2 = sorted || { pseudo: '-', title: '-' };
+  const p3 = sorted || { pseudo: '-', title: '-' };
+  document.getElementById('podiumZone').innerHTML = `
+    <div class="pod-col pod-2"><div>🥈 #2</div><div>${p2.pseudo}</div><span class="title-tag">${p2.title || 'Recrue'}</span><div style="margin-top:6px;">${valLabel(p2)}</div></div>
+    <div class="pod-col pod-1"><div>👑 #1</div><div>${p1.pseudo}</div><span class="title-tag">${p1.title || 'Titan'}</span><div style="margin-top:6px;">${valLabel(p1)}</div></div>
+    <div class="pod-col pod-3"><div>🥉 #3</div><div>${p3.pseudo}</div><span class="title-tag">${p3.title || 'Recrue'}</span><div style="margin-top:6px;">${valLabel(p3)}</div></div>
+  `;
+
+  document.getElementById('leaderboardList').innerHTML = sorted.slice(0, 25).map((p, idx) => {
+    const isMe = currentUser && p.id === currentUser.uid;
+    return `<div class="leader-row ${isMe ? 'me' : ''}">
+      <div>#${idx + 1} — ${p.pseudo} <span class="title-tag">${p.title || 'Recrue'}</span> ${isMe ? '⭐' : ''}</div>
+      <div style="color:var(--accent);">${valLabel(p)}</div>
+    </div>`;
+  }).join('');
+};
+
+window.syncCloud = async () => {
+  userData.rank = getRank(userData.xp);
+  await setDoc(doc(db, "players", currentUser.uid), userData);
+  window.renderApp();
+};
+window.getState = () => userData;
+window.setState = (newData) => { userData = newData; window.syncCloud(); };
+</script>
+<script>
+const AVATARS = {
+  bras: { name: '💪 Bras Cyber Éclair', price: 0, svg: '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="rgba(255,255,255,0.16)" stroke="#fde047" stroke-width="2.5"/><path d="M18 42C16 35 19 26 26 24C30 23 33 26 35 28C37 22 43 18 48 21C52 24 51 31 46 35C41 39 34 45 25 45C21 45 19 44 18 42Z" fill="#fde047" stroke="#fff" stroke-width="2"/><path d="M34 11L26 27H34L30 43L44 24H35L34 11Z" fill="#f97316" stroke="#fff" stroke-width="1.5"/></svg>' },
+  haltere: { name: '🏋️ Haltère Olympique Or', price: 150, svg: '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="rgba(255,255,255,0.16)" stroke="#38bdf8" stroke-width="2.5"/><rect x="12" y="20" width="8" height="24" rx="3" fill="#fde047"/><rect x="44" y="20" width="8" height="24" rx="3" fill="#fde047"/><rect x="20" y="29" width="24" height="6" fill="#fff"/></svg>' },
+  bouclier: { name: '🛡️ Bouclier Titan', price: 250, svg: '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="rgba(255,255,255,0.16)" stroke="#fde047" stroke-width="2.5"/><path d="M32 12L48 19V33C48 43 41 50 32 53C23 50 16 43 16 33V19L32 12Z" fill="#f97316" stroke="#fff" stroke-width="2.5"/></svg>' },
+  couronne: { name: '👑 Couronne Impériale', price: 450, svg: '<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="rgba(255,255,255,0.16)" stroke="#fde047" stroke-width="2.5"/><path d="M14 44L18 22L28 32L32 18L36 32L46 22L50 44H14Z" fill="#fde047" stroke="#fff" stroke-width="2"/></svg>' }
+};
+
+const THEMES = [
+  { id: 'classique', name: '🔵 Bleu Arène Pro', desc: 'Design officiel lumineux.', price: 0 },
+  { id: 'or', name: '👑 Mode Or Impérial', desc: 'Arène dorée royale.', price: 150 },
+  { id: 'cyan', name: '⚡ Mode Éclair Cyan', desc: 'Bleu électrique néon.', price: 250 },
+  { id: 'ninja', name: '🍃 Mode Émeraude Forest', desc: 'Vert forêt dynamique.', price: 350 },
+  { id: 'volcan', name: '🌋 Mode Lave Volcanique', desc: 'Rouge feu et magma.', price: 500 },
+  { id: 'neon', name: '🌌 Mode Nuit Néon Pro', desc: 'Violet et cyber-cyan.', price: 700 }
+];
+
+const TITLES = [
+  { id: 'Recrue', desc: 'Titre de départ.', price: 0 },
+  { id: 'Main de Fer', desc: 'Symbole de poigne.', price: 120 },
+  { id: 'Force Tranquille', desc: 'Maîtrise et régularité.', price: 220 },
+  { id: 'Éclair Athlétique', desc: 'Vitesse et cardio.', price: 320 },
+  { id: 'Invaincu', desc: 'Titre ultime du Podium.', price: 600 }
+];
+
+const DAILY_QUESTS = [
+  { name: "💧 Boire au moins 1,5L à 2L d'eau aujourd'hui", xp: 20, or: 10 },
+  { name: "😴 Dormir 8h ou plus pour récupérer", xp: 25, or: 15 },
+  { name: "🧱 Défi Flash : 45s de Gainage ou d'étirements", xp: 30, or: 15 }
+];
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.35);
+  } catch (e) {}
+}
+
+function boom(e) {
+  const icons = ['⚡', '🔥', '★', '💥', '🪙'];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark-pop';
+    s.textContent = icons[i % icons.length];
+    s.style.left = (e && e.clientX ? e.clientX : window.innerWidth / 2) + 'px';
+    s.style.top = (e && e.clientY ? e.clientY : 250) + 'px';
+    s.style.setProperty('--dx', (Math.random() * 260 - 130) + 'px');
+    s.style.setProperty('--dy', (Math.random() * -220 - 40) + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 900);
+  }
+}
+
+function finishQuiz() {
+  const st = window.getState();
+  st.age = document.getElementById('qAge').value;
+  st.goal = document.getElementById('qGoal').value;
+  st.level = document.getElementById('qLevel').value;
+  st.days = document.getElementById('qDays').value;
+  st.sport = document.getElementById('qSport').value;
+  st.gear = document.getElementById('qGear').value;
+  st.quizDone = true;
+  st.week = Array(parseInt(st.days)).fill(false);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  window.setState(st);
+}
+
+function reopenQuiz() {
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+}
+
+function buildProgram(st) {
+  const mult = st.level === 'debutant' ? '3 séries' : st.level === 'inter' ? '4 séries' : '5 séries';
+  const hasBar = st.gear === 'barre_elastique';
+  const ageTip = st.age === 'ado'
+    ? "Conseil sécurité : privilégie toujours une technique parfaite, sans charges excessives ni blocage respiratoire."
+    : "Conseil performance : contrôle la phase de descente sur 2 secondes et pousse de façon dynamique.";
+
+  const exA = [
+    ["1. Squats / Goblet Squat", mult + " × 12 reps • Repos 1m30", "Dos droit, talons ancrés au sol, pousse fort sur les cuisses.", 90],
+    ["2. Pompes Classiques", mult + " × max reps propres • Repos 1m30", "Coudes à 45° du buste pour protéger tes épaules.", 90],
+    [hasBar ? "3. Tirage Horizontal Élastique" : "3. Superman au Sol", mult + " × 12 reps • Repos 1m15", "Serre fort les omoplates en arrière pour une posture droite.", 75],
+    [hasBar ? "4. FINISHER : Suspension à la Barre" : "4. FINISHER : Gainage Planche", "3 × Temps Max • Repos 1m00", "Garde les épaules basses et respire calmement.", 60]
+  ];
+  const exB = [
+    [hasBar ? "1. Tractions Supination" : "1. Pompes Déclinées", mult + " × 6-10 reps • Repos 2m00", "Paumes vers toi, monte le menton au-dessus de la barre sans élan.", 120],
+    ["2. Pompes Diamant", mult + " × 8-12 reps • Repos 1m30", "Développe l'explosivité des triceps et du haut du corps.", 90],
+    ["3. Fentes Dynamiques", mult + " × 10 / jambe • Repos 1m15", "Genou avant aligné avec le pied, buste bien gainé.", 75],
+    [hasBar ? "4. FINISHER : Flexions Poignets" : "4. FINISHER : Gainage Latéral", "3 × 15 reps / 40s • Repos 1m00", "Garde les poignets et les avant-bras bien alignés pendant l'effort.", 60]
+  ];
+  const allDays = [
+    { name: "Jour 1 — Séance A (Force & Fondation)", xp: 100, or: 40 },
+    { name: "Jour 2 — Séance B (Haut du Corps & Explosivité)", xp: 100, or: 40 },
+    { name: st.sport === 'full_cardio' ? "Jour 3 — Cardio & Endurance (45 min)" : "Jour 3 — Condition Physique & Agilité (40 min)", xp: 90, or: 35 },
+    { name: "Jour 4 — Gainage & Récupération Active (20 min)", xp: 60, or: 25 },
+    { name: "Jour 5 — Défi Complet / Sortie Longue", xp: 120, or: 50 }
+  ];
+  return { exA, exB, days: allDays.slice(0, parseInt(st.days || '5')), ageTip };
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleDaily(i, e) {
+  const st = window.getState();
+  if (st.daily[i]) return;
+  st.daily[i] = true; st.xp += DAILY_QUESTS[i].xp; st.or += DAILY_QUESTS[i].or;
+  boom(e); window.setState(st);
+}
+
+function resetDaily() {
+  const st = window.getState();
+  if (st.daily.every(Boolean)) {
+    st.streak = (st.streak || 0) + 1;
+    if (st.streak % 3 === 0) st.chestReady = true;
+    alert("🔥 +1 JOUR DE SÉRIE ! Streak : " + st.streak + " jours !");
+  }
+  st.daily = [false, false, false];
+  window.setState(st);
+}
+
+function openMysteryChest(e) {
+  const st = window.getState();
+  if (!st.chestReady) return;
+  st.chestReady = false;
+  const bonusXp = 150, bonusOr = 100;
+  st.xp += bonusXp; st.or += bonusOr;
+  boom(e);
+  alert("🎁 COFFRE MYSTÈRE OUVERT ! Tu gagnes +" + bonusXp + " XP et +" + bonusOr + " Pièces d'Or !");
+  window.setState(st);
+}
+
+function toggleWeek(i, e) {
+  const st = window.getState();
+  if (st.week[i]) return;
+  const prog = buildProgram(st);
+  st.week[i] = true; st.xp += prog.days[i].xp; st.or += prog.days[i].or;
+  boom(e);
+  if (st.week.every(Boolean)) { st.xp += 300; st.or += 150; alert("🏆 SEMAINE 100 % COMPLÈTE ! Bonus +300 XP et +150 Or !"); }
+  window.setState(st);
+}
+
+function resetWeek() {
+  const st = window.getState();
+  st.week = Array(parseInt(st.days || '5')).fill(false);
+  st.exA = [false, false, false, false]; st.exB = [false, false, false, false];
+  window.setState(st);
+}
+
+function toggleEx(type, i, e) {
+  const st = window.getState();
+  const arr = type === 'A' ? st.exA : st.exB;
+  if (arr[i]) return;
+  arr[i] = true; st.xp += 15; st.or += 5;
+  boom(e); window.setState(st);
+}
+
+function saveRec(key, inputId) {
+  const st = window.getState();
+  const val = parseInt(document.getElementById(inputId).value);
+  if (!val || val <= st.rec[key]) return alert("Entre un score supérieur à ton record actuel !");
+  st.rec[key] = val; st.xp += 50; st.or += 25;
+  document.getElementById(inputId).value = '';
+  boom(); window.setState(st);
+}
+
+function buyItem(listKey, currentKey, id, price, e) {
+  const st = window.getState();
+  if (st[listKey].includes(id)) { st[currentKey] = id; boom(e); window.setState(st); return; }
+  if (st.or < price) return alert("Pas assez de Pièces d'Or !");
+  st.or -= price; st[listKey].push(id); st[currentKey] = id;
+  boom(e); window.setState(st);
+}
+
+function shareCard() {
+  const st = window.getState();
+  const txt = `🏆 TITAN QG — ${st.pseudo} [${st.title}]\nRang : ${st.rank} • ${st.xp} XP • Série : ${st.streak}j 🔥\nRecords : ${st.rec.trac} tractions | ${st.rec.pomp} pompes | ${st.rec.serv}s gainage`;
+  navigator.clipboard?.writeText(txt);
+  alert("Carte de guerrier copiée !\n\n" + txt);
+}
+
+let timers = {};
+function startTimer(id, sec) {
+  clearInterval(timers[id]);
+  let left = sec;
+  const el = document.getElementById(id);
+  const tick = () => {
+el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+if (left <= 0) { clearInterval(timers[id]); el.textContent = 'GO ! 🔥'; playBeep(); }
+left--;
+};
+tick(); timers[id] = setInterval(tick, 1000);
+}
+function stopTimer(id) { clearInterval(timers[id]); document.getElementById(id).textContent = '00:00'; }
+window.renderApp = () => {
+const st = window.getState();
+if (!st) return;
+document.body.className = st.theme === 'classique' ? '' : st.theme;
+document.getElementById('heroAvatar').innerHTML = (AVATARS[st.avatar] || AVATARS.bras).svg;
+document.getElementById('pseudoDisplay').textContent = st.pseudo;
+document.getElementById('titleDisplay').textContent = st.title || 'Recrue';
+document.getElementById('xpVal').textContent = st.xp;
+document.getElementById('orVal').textContent = st.or;
+document.getElementById('streakVal').textContent = st.streak || 1;
+document.getElementById('rankLabel').textContent = st.rank;
+document.getElementById('chestBtn').classList.toggle('hidden', !st.chestReady);
+const next = st.xp >= 2000 ? 3500 : st.xp >= 1000 ? 2000 : st.xp >= 400 ? 1000 : 400;
+document.getElementById('xpBar').style.width = Math.min(100, (st.xp / next) * 100) + '%';
+document.getElementById('dailyList').innerHTML = DAILY_QUESTS.map((q, i) =>  <div class="card ${st.daily[i] ? 'done' : ''}"> <strong>${q.name}</strong> <span class="sub">(+${q.xp} XP • +${q.or} Or)</span><br> <button class="btn-action ${st.daily[i] ? 'done-btn' : ''}" onclick="toggleDaily(${i}, event)">${st.daily[i] ? '✅ Quête accomplie' : 'Valider la quête'}</button> </div>).join('');
+const prog = buildProgram(st);
+document.getElementById('programAdvice').textContent = prog.ageTip;
+document.getElementById('weekCount').textContent = st.week.filter(Boolean).length;
+document.getElementById('weekTotal').textContent = prog.days.length;
+document.getElementById('weekList').innerHTML = prog.days.map((d, i) =>  <div class="card ${st.week[i] ? 'done' : ''}"> <strong>${d.name}</strong><div class="sub">Récompense : +${d.xp} XP • +${d.or} Or</div> <button class="btn-action ${st.week[i] ? 'done-btn' : ''}" onclick="toggleWeek(${i}, event)">${st.week[i] ? '✅ Validé définitivement' : 'Valider cette séance'}</button> </div>).join('');
+document.getElementById('listA').innerHTML = prog.exA.map((ex, i) =>  <div class="card ${st.exA[i] ? 'done' : ''}"> <strong>${ex}</strong><div class="sub">${ex}</div> <div class="tip-box">💡 ${ex}</div> <button class="btn-action ${st.exA[i] ? 'done-btn' : ''}" onclick="toggleEx('A', ${i}, event)">${st.exA[i] ? '✅ Terminé' : 'Valider (+15 XP)'}</button> <button class="btn-action btn-orange" onclick="startTimer('timerA', ${ex})">⏱️ Chrono ${ex}s</button> </div>).join('');
+document.getElementById('listB').innerHTML = prog.exB.map((ex, i) =>  <div class="card ${st.exB[i] ? 'done' : ''}"> <strong>${ex}</strong><div class="sub">${ex}</div> <div class="tip-box">💡 ${ex}</div> <button class="btn-action ${st.exB[i] ? 'done-btn' : ''}" onclick="toggleEx('B', ${i}, event)">${st.exB[i] ? '✅ Terminé' : 'Valider (+15 XP)'}</button> <button class="btn-action btn-orange" onclick="startTimer('timerB', ${ex})">⏱️ Chrono ${ex}s</button> </div>).join('');
+document.getElementById('recTrac').textContent = st.rec.trac;
+document.getElementById('recPomp').textContent = st.rec.pomp;
+document.getElementById('recServ').textContent = st.rec.serv;
+const trophies = [
+{ name: "Première Victoire", desc: "Gagner tes 100 premiers XP", ok: st.xp >= 100 },
+{ name: "Flamme Sacrée", desc: "Atteindre 3 jours de série", ok: (st.streak || 1) >= 3 },
+{ name: "Force Brute", desc: "Faire 10+ tractions", ok: st.rec.trac >= 10 },
+{ name: "Machine à Pompes", desc: "Faire 30+ pompes", ok: st.rec.pomp >= 30 },
+{ name: "Titan Légendaire", desc: "Atteindre 2000 XP", ok: st.xp >= 2000 }
+];
+document.getElementById('trophyGrid').innerHTML = trophies.map(t =>  <div class="trophy ${t.ok ? 'unlocked' : ''}"> <div style="font-size:1.5rem;">${t.ok ? '🏆' : '🔒'}</div> <strong>${t.name}</strong><div class="sub">${t.desc}</div> </div>).join('');
+document.getElementById('shopAvatars').innerHTML = Object.entries(AVATARS).map(([id, av]) => {
+const owned = (st.unlockedAvatars || ['bras']).includes(id);
+const eq = st.avatar === id;
+return <div class="card ${eq ? 'done' : ''}"><strong>${av.name}</strong><br> <button class="btn-action ${eq ? 'done-btn' : ''}" onclick="buyItem('unlockedAvatars','avatar','${id}',${av.price},event)"> ${eq ? '✅ Équipé' : owned ? 'Équiper (Gratuit)' : 'Acheter : ' + av.price + ' Or'} </button></div>;
+}).join('');
+document.getElementById('shopThemes').innerHTML = THEMES.map(th => {
+const owned = st.unlockedThemes.includes(th.id);
+const eq = st.theme === th.id;
+return <div class="card ${eq ? 'done' : ''}"><strong>${th.name}</strong><div class="sub">${th.desc}</div> <button class="btn-action ${eq ? 'done-btn' : ''}" onclick="buyItem('unlockedThemes','theme','${th.id}',${th.price},event)"> ${eq ? '✅ Équipé' : owned ? 'Équiper (Gratuit)' : 'Acheter : ' + th.price + ' Or'} </button></div>;
+}).join('');
+document.getElementById('shopTitles').innerHTML = TITLES.map(ti => {
+const owned = st.unlockedTitles.includes(ti.id);
+const eq = st.title === ti.id;
+return <div class="card ${eq ? 'done' : ''}"><strong>🎖️ ${ti.id}</strong><div class="sub">${ti.desc}</div> <button class="btn-action ${eq ? 'done-btn' : ''}" onclick="buyItem('unlockedTitles','title','${ti.id}',${ti.price},event)"> ${eq ? '✅ Équipé' : owned ? 'Porter ce titre' : 'Débloquer : ' + ti.price + ' Or'} </button></div>;
+}).join('');
+};
