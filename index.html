@@ -1085,3 +1085,287 @@ box-shadow: 0 0 18px var(--border-glow); transform: translateY(-4px) scale(1.04)
   </script>
 </body>
 </html>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDRti7BqxtJ2TKc0Pm3eatxr1fVlB0boyo",
+      authDomain: "://firebaseapp.com",
+      projectId: "titan-qg",
+      storageBucket: "titan-qg.firebasestorage.app",
+      messagingSenderId: "120031730150",
+      appId: "1:120031730150:web:736a6586727298878d5e27"
+    };
+    let auth = null, db = null, currentUser = null, isOffline = false;
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth(); db = firebase.firestore();
+      }
+    } catch (e) {}
+
+    const pCanvas = document.getElementById('particle-canvas'), pCtx = pCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fx-canvas'), fxCtx = fxCanvas.getContext('2d');
+    let bgParticles = new Array(), bursts = new Array();
+    function resizeCanvases() {
+      pCanvas.width = fxCanvas.width = window.innerWidth;
+      pCanvas.height = fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvases); resizeCanvases();
+    for (let i = 0; i < 55; i++) {
+      bgParticles.push({ x: Math.random() * pCanvas.width, y: Math.random() * pCanvas.height, r: Math.random() * 2.5 + 0.8, vy: -(Math.random() * 0.9 + 0.3), color: i % 2 === 0 ? '#00f0ff' : '#ff0055' });
+    }
+    function spawnExplosion(x, y, count = 28) {
+      const symbols = Array.of('⚡', '🔥', '★', '✦', '💥');
+      const colors = Array.of('#00f0ff', '#ff0055', '#ffd700', '#00ff88', '#ffffff');
+      const ring = document.createElement('div');
+      ring.className = 'shockwave-ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px';
+      document.body.appendChild(ring); setTimeout(() => ring.remove(), 750);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4, speed = Math.random() * 7 + 3;
+        bursts.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, decay: 0.022, char: symbols.at(i % symbols.length), color: colors.at(i % colors.length), size: Math.random() * 12 + 12 });
+      }
+    }
+    document.addEventListener('pointerdown', (e) => spawnExplosion(e.clientX, e.clientY, 18));
+    function animateFX() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      bgParticles.forEach(p => { p.y += p.vy; if (p.y < -10) { p.y = pCanvas.height + 10; p.x = Math.random() * pCanvas.width; } pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); pCtx.fillStyle = p.color; pCtx.globalAlpha = 0.55; pCtx.fill(); });
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      bursts = bursts.filter(b => b.life > 0);
+      bursts.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += 0.14; b.life -= b.decay; fxCtx.save(); fxCtx.globalAlpha = Math.max(0, b.life); fxCtx.font = `bold ${b.size}px Orbitron, sans-serif`; fxCtx.fillStyle = b.color; fxCtx.shadowColor = b.color; fxCtx.shadowBlur = 12; fxCtx.fillText(b.char, b.x, b.y); fxCtx.restore(); });
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+    const QUIZ_QUESTIONS = Array.of(
+      { key: 'age', title: "1. Quelle est ta tranche d'âge ?", options: Array.of("Moins de 16 ans (Poids du corps & technique)", "16 - 25 ans (Progression intensive)", "26 - 40 ans (Performance & équilibre)", "Plus de 40 ans (Longévité & mobilité)") },
+      { key: 'goal', title: "2. Quel est ton objectif principal ?", options: Array.of("Force maximale", "Explosivité & vitesse", "Prise de muscle", "Cardio & endurance") },
+      { key: 'level', title: "3. Quel est ton niveau sportif actuel ?", options: Array.of("Débutant", "Intermédiaire", "Confirmé") },
+      { key: 'days', title: "4. Combien de jours par semaine ?", options: Array.of("3 jours / semaine", "4 jours / semaine", "5 jours / semaine") },
+      { key: 'style', title: "5. Ta préférence d'entraînement ?", options: Array.of("Mixte (Force + Cardio)", "100 % Musculation", "100 % Cardio & Agilité") },
+      { key: 'gear', title: "6. Quel matériel as-tu ?", options: Array.of("Poids du corps uniquement", "Barre, élastiques & haltères") }
+    );
+
+    const AVATARS = Array.of(
+      { id: 'cyber', name: 'Cyber Titan', cost: 0, svg: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#0b132b" stroke="#00f0ff" stroke-width="3"/><polygon points="32,12 48,26 42,48 22,48 16,26" fill="none" stroke="#ff0055" stroke-width="2.5"/><circle cx="25" cy="29" r="3" fill="#00f0ff"/><circle cx="39" cy="29" r="3" fill="#00f0ff"/><path d="M24 40 Q32 45 40 40" stroke="#ffd700" stroke-width="2.5" fill="none"/></svg>` },
+      { id: 'blaze', name: 'Phoenix Blaze', cost: 80, svg: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1a090d" stroke="#ff5500" stroke-width="3"/><path d="M32 10 L46 34 L32 52 L18 34 Z" fill="none" stroke="#ffd700" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="#ff2200"/></svg>` },
+      { id: 'volt', name: 'Volt Striker', cost: 140, svg: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#071921" stroke="#00ff88" stroke-width="3"/><polygon points="36,10 20,34 32,34 26,54 46,28 34,28" fill="#00ff88"/></svg>` },
+      { id: 'omega', name: 'Omega Crown', cost: 250, svg: `<svg class="avatar-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#160b28" stroke="#ffd700" stroke-width="3"/><path d="M16 42 L20 22 L32 32 L44 22 L48 42 Z" fill="none" stroke="#ffd700" stroke-width="2.8"/><circle cx="32" cy="16" r="3" fill="#ff0055"/></svg>` }
+    );
+
+    const THEMES = Array.of(
+      { id: 'default', name: 'Néon Cyber', cost: 0 }, { id: 'inferno', name: 'Inferno Feu', cost: 60 },
+      { id: 'emerald', name: 'Émeraude Bio', cost: 60 }, { id: 'royal', name: 'Royal Plasma', cost: 100 },
+      { id: 'cyber', name: 'Synthwave', cost: 120 }, { id: 'gold', name: 'Or Impérial', cost: 200 }
+    );
+
+    const TITLES = Array.of(
+      { id: "Recrue de l'Arène", cost: 0 }, { id: "Briseur de Limites", cost: 50 },
+      { id: "Maître du Tempo", cost: 90 }, { id: "Titan d'Acier", cost: 150 }, { id: "Légende Vivante", cost: 260 }
+    );
+
+    const TROPHIES = Array.of(
+      { id: 'first_step', icon: '⚡', title: 'Premier Pas', desc: 'Valider ta 1ère quête ou séance', check: p => p.xp >= 25 },
+      { id: 'streak_3', icon: '🔥', title: 'Flamme Ardente', desc: 'Atteindre 3 jours de série', check: p => p.streak >= 3 },
+      { id: 'xp_500', icon: '💎', title: 'Ascension Titan', desc: 'Cumuler 500 XP', check: p => p.xp >= 500 },
+      { id: 'rec_3', icon: '🏅', title: 'Chasseur de Records', desc: 'Battre 3 records personnels', check: p => p.recordsCount >= 3 },
+      { id: 'shop_2', icon: '👑', title: 'Collectionneur', desc: 'Débloquer 2 objets en boutique', check: p => (p.ownedAvatars.length + p.ownedThemes.length) >= 4 },
+      { id: 'lvl_5', icon: '🚀', title: "Élite de l'Arène", desc: 'Atteindre le Niveau 5', check: p => Math.floor(p.xp / 200) + 1 >= 5 }
+    );
+
+    let authMode = 'login', quizStep = 0, quizAnswers = {}, leaderboardSort = 'xp';
+    let profile = {
+      pseudo: 'Titan', xp: 0, gems: 50, streak: 1, lastActiveDate: '', chestClaimedAtStreak: 0,
+      quizDone: false, quiz: {}, completedQuests: new Array(), recordsCount: 0,
+      records: { pompes: 15, squats: 25, gainage: 45, tractions: 5 },
+      avatar: 'cyber', ownedAvatars: Array.of('cyber'),
+      theme: 'default', ownedThemes: Array.of('default'),
+      title: "Recrue de l'Arène", ownedTitles: Array.of("Recrue de l'Arène")
+    };
+
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+    function switchAuthMode(mode) {
+      authMode = mode; document.getElementById('auth-error').style.display = 'none';
+      document.getElementById('field-pseudo-wrap').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('tab-login-btn').className = mode === 'login' ? 'btn-titan' : 'btn-titan btn-secondary';
+      document.getElementById('tab-register-btn').className = mode === 'register' ? 'btn-titan' : 'btn-titan btn-secondary';
+      document.getElementById('auth-submit-btn').textContent = mode === 'register' ? "🚀 CRÉER MON COMPTE TITAN" : "⚡ SE CONNECTER À L'ARÈNE";
+    }
+    async function handleAuthSubmit() {
+      const errBox = document.getElementById('auth-error'); errBox.style.display = 'none';
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      const pseudo = document.getElementById('auth-pseudo').value.trim();
+      if (!email || !pass) { errBox.textContent = "Remplis ton e-mail et ton mot de passe."; errBox.style.display = 'block'; return; }
+      if (authMode === 'register' && pseudo.length < 2) { errBox.textContent = "Choisis un pseudo public (2 caractères min.)."; errBox.style.display = 'block'; return; }
+      if (!auth) { errBox.textContent = "Firebase bloqué ici. Clique sur Jouer en Mode Local ci-dessous !"; errBox.style.display = 'block'; return; }
+      try {
+        if (authMode === 'register') {
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          profile.pseudo = pseudo; await saveProfileToCloud(cred.user.uid); showToast("🎉 Compte Titan créé !");
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass); showToast("⚡ Connexion réussie !");
+        }
+      } catch (err) {
+        errBox.textContent = "Erreur : " + (err.message || "Vérifie tes identifiants ou passe en Mode Local.");
+        errBox.style.display = 'block';
+      }
+    }
+
+    function enterOfflineMode() {
+      isOffline = true;
+      const saved = localStorage.getItem('titan_qg_local');
+      if (saved) profile = Object.assign(profile, JSON.parse(saved));
+      else profile.pseudo = document.getElementById('auth-pseudo').value.trim() || "TitanLocal";
+      showToast("🛡️ Mode Local activé !"); bootPlayer();
+    }
+
+    async function saveProfileToCloud(uid) {
+      localStorage.setItem('titan_qg_local', JSON.stringify(profile));
+      if (isOffline || !db || !uid) return;
+      try { await db.collection('players').doc(uid).set(profile, { merge: true }); } catch (e) {}
+    }
+    function saveAll() { saveProfileToCloud(currentUser ? currentUser.uid : null); updateStreakAndUI(); }
+
+    if (auth) {
+      auth.onAuthStateChanged(async (user) => {
+        if (user) {
+          currentUser = user; isOffline = false;
+          try { const snap = await db.collection('players').doc(user.uid).get(); if (snap.exists) profile = Object.assign(profile, snap.data()); } catch (e) {}
+          bootPlayer();
+        }
+      });
+    }
+
+    function bootPlayer() {
+      applyTheme(profile.theme);
+      if (!profile.quizDone) { quizStep = 0; quizAnswers = Object.assign({}, profile.quiz); renderQuizStep(); showScreen('screen-quiz'); }
+      else { showScreen('screen-app'); renderAllTabs(); }
+    }
+    function reopenQuiz() { quizStep = 0; quizAnswers = Object.assign({}, profile.quiz); renderQuizStep(); showScreen('screen-quiz'); }
+
+    function renderQuizStep() {
+      const q = QUIZ_QUESTIONS.at(quizStep);
+      document.getElementById('quiz-step-label').textContent = `Question ${quizStep + 1} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizStep + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+      document.getElementById('quiz-question-title').textContent = q.title;
+      document.getElementById('quiz-prev-btn').style.visibility = quizStep > 0 ? 'visible' : 'hidden';
+      document.getElementById('quiz-next-btn').textContent = quizStep === QUIZ_QUESTIONS.length - 1 ? "🔥 GÉNÉRER MON PROGRAMME" : "Suivant ➡";
+      document.getElementById('quiz-options-container').innerHTML = q.options.map(opt => `
+        <div class="quiz-option ${Reflect.get(quizAnswers, q.key) === opt ? 'selected' : ''}" onclick="selectQuizOpt('${q.key}', \`${opt}\`)">
+          <span>${Reflect.get(quizAnswers, q.key) === opt ? '⚡' : '⚪'}</span> <span>${opt}</span>
+        </div>`).join('');
+    }
+    function selectQuizOpt(key, val) { Reflect.set(quizAnswers, key, val); renderQuizStep(); }
+    function prevQuizStep() { if (quizStep > 0) { quizStep--; renderQuizStep(); } }
+    function nextQuizStep() {
+      const q = QUIZ_QUESTIONS.at(quizStep);
+      if (!Reflect.get(quizAnswers, q.key)) { showToast("⚠️ Choisis une option !"); return; }
+      if (quizStep < QUIZ_QUESTIONS.length - 1) { quizStep++; renderQuizStep(); }
+      else { profile.quiz = Object.assign({}, quizAnswers); profile.quizDone = true; saveAll(); showScreen('screen-app'); renderAllTabs(); spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, 45); showToast("🔥 Programme Titan généré !"); }
+    }
+    function buildSessions() {
+      const hasGear = (profile.quiz.gear || '').includes('Barre');
+      const isYoung = (profile.quiz.age || '').includes('Moins de 16');
+      const mult = profile.quiz.level === 'Confirmé' ? '4 séries' : '3 séries';
+      const exA = hasGear && !isYoung ? Array.of(
+        { name: "Tractions pronation (ou tirage élastique)", sets: `${mult} x 8-12 reps • Repos 75s`, tip: "Tire les coudes vers les hanches, poitrine sortie.", rest: 75 },
+        { name: "Développé haltères (ou pompes lestées)", sets: `${mult} x 10-12 reps • Repos 75s`, tip: "Contrôle la descente sur 2 secondes, pousse fort.", rest: 75 },
+        { name: "Squats goblet avec haltère", sets: `${mult} x 12-15 reps • Repos 60s`, tip: "Dos droit, genoux alignés avec les orteils.", rest: 60 },
+        { name: "Gainage planche dynamique", sets: `${mult} x 45 sec • Repos 45s`, tip: "Abdos et fessiers verrouillés sans creuser le dos.", rest: 45 }
+      ) : Array.of(
+        { name: "Pompes explosives ou classiques", sets: `${mult} x 10-15 reps • Repos 60s`, tip: "Corps gainé de la tête aux pieds, descente contrôlée.", rest: 60 },
+        { name: "Squats poids du corps tempo lent", sets: `${mult} x 15-20 reps • Repos 60s`, tip: "Descends 3 secondes puis remonte de façon dynamique.", rest: 60 },
+        { name: "Fentes alternées avant", sets: `${mult} x 12 reps / jambe • Repos 60s`, tip: "Buste fier, genou arrière frôlant le sol.", rest: 60 },
+        { name: "Gainage superman + planche", sets: `${mult} x 40 sec • Repos 45s`, tip: "Renforce toute la chaîne postérieure en sécurité.", rest: 45 }
+      );
+      const exB = Array.of(
+        { name: "Burpees athlétiques (ou sans saut)", sets: `${mult} x 10-12 reps • Repos 60s`, tip: "Rythme régulier, respiration fluide.", rest: 60 },
+        { name: "Squats sautés / Montées de genoux", sets: `${mult} x 30 sec effort • Repos 45s`, tip: "Amortis chaque réception sur l'avant du pied.", rest: 45 },
+        { name: "Dips sur chaise / banc", sets: `${mult} x 12-15 reps • Repos 60s`, tip: "Épaules basses, descends jusqu'à 90° aux coudes.", rest: 60 },
+        { name: "Mountain Climbers rapides", sets: `${mult} x 35 sec • Repos 45s`, tip: "Mains sous les épaules, genoux rapides.", rest: 45 }
+      );
+      return { exA, exB };
+    }
+
+    function renderAllTabs() { updateStreakAndUI(); renderPlanningAndQuests(); renderSessions(); renderShopAndRecords(); renderLeaderboard(); }
+
+    function updateStreakAndUI() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (profile.lastActiveDate && profile.lastActiveDate !== today && (new Date(today) - new Date(profile.lastActiveDate)) / 86400000 > 1.5) profile.streak = 0;
+      const lvl = Math.floor(profile.xp / 200) + 1, xpInLvl = profile.xp % 200;
+      document.getElementById('header-pseudo').textContent = profile.pseudo;
+      document.getElementById('header-title-badge').textContent = profile.title;
+      document.getElementById('header-level-text').textContent = `Niveau ${lvl} • ${xpInLvl} / 200 XP`;
+      document.getElementById('header-xp-bar').style.width = `${(xpInLvl / 200) * 100}%`;
+      document.getElementById('header-streak').textContent = profile.streak;
+      document.getElementById('header-gems').textContent = profile.gems;
+      document.getElementById('header-avatar').innerHTML = (AVATARS.find(a => a.id === profile.avatar) || AVATARS.at(0)).svg;
+    }
+
+    function renderPlanningAndQuests() {
+      const quests = Array.of({ id: 'q_warm', label: 'Faire 3 min de mobilité', xp: 30, gems: 10 }, { id: 'q_core', label: 'Tenir 2 min de gainage', xp: 40, gems: 15 }, { id: 'q_water', label: "Boire 1,5L d'eau", xp: 25, gems: 10 });
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('daily-quests-list').innerHTML = quests.map(q => {
+        const done = profile.completedQuests.includes(today + '_' + q.id);
+        return `<div class="quiz-option ${done ? 'selected' : ''}" onclick="toggleQuest('${q.id}', ${q.xp}, ${q.gems})"><span>${done ? '✅' : '⬜'}</span><div style="flex:1;"><div>${q.label}</div><small style="color:var(--primary);">+${q.xp} XP • +${q.gems} 💎</small></div></div>`;
+      }).join('');
+
+      const chestReady = profile.streak >= 3 && (profile.streak - profile.chestClaimedAtStreak) >= 3;
+      document.getElementById('mystery-chest-box').className = chestReady ? 'chest-box chest-ready' : 'chest-box';
+      document.getElementById('chest-status-title').textContent = chestReady ? "✨ COFFRE PRÊT À OUVRIR !" : `Coffre (${profile.streak % 3} / 3 jours)`;
+      document.getElementById('chest-status-desc').textContent = chestReady ? "Clique pour ouvrir !" : "Valide une quête par jour pour charger le coffre.";
+
+      const daysCount = parseInt(profile.quiz.days) || 3;
+      const weekDays = Array.of("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche");
+      const activeIdx = daysCount === 5 ? Array.of(0,1,2,4,5) : daysCount === 4 ? Array.of(0,1,3,5) : Array.of(0,2,4);
+      document.getElementById('weekly-schedule-grid').innerHTML = weekDays.map((d, i) => {
+        const isTrain = activeIdx.includes(i);
+        return `<div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid ${isTrain ? 'var(--primary)' : 'rgba(255,255,255,0.1)'};"><div style="font-family:'Orbitron'; font-size:0.85rem; color:${isTrain ? 'var(--primary)' : 'var(--text-muted)'};">${d}</div><div style="font-weight:700; margin-top:4px;">${isTrain ? (i % 2 === 0 ? "⚔️ Séance A" : "⚡ Séance B") : "🧘 Récupération"}</div></div>`;
+      }).join('');
+    }
+
+    function renderSessions() {
+      const { exA, exB } = buildSessions();
+      const renderCard = (ex) => `<div class="titan-card"><h4 style="color:var(--primary); font-size:1.1rem;">${ex.name}</h4><div class="badge-pill" style="margin:8px 0;">${ex.sets}</div><p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:12px;">💡 ${ex.tip}</p><button class="btn-titan btn-secondary" style="width:100%;" onclick="startTimer(${ex.rest}, '${ex.name.replace(/'/g, "\\'")}')">⏱️ Lancer Repos (${ex.rest}s)</button></div>`;
+      document.getElementById('sessionA-exercises').innerHTML = exA.map(renderCard).join('');
+      document.getElementById('sessionB-exercises').innerHTML = exB.map(renderCard).join('');
+    }
+    function markActiveToday() { const today = new Date().toISOString().slice(0, 10); if (profile.lastActiveDate !== today) { profile.streak = (profile.streak || 0) + 1; profile.lastActiveDate = today; } }
+    function toggleQuest(id, xp, gems) { const key = new Date().toISOString().slice(0, 10) + '_' + id; if (profile.completedQuests.includes(key)) return; profile.completedQuests.push(key); profile.xp += xp; profile.gems += gems; markActiveToday(); saveAll(); renderPlanningAndQuests(); spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, 35); showToast(`⚔️ Quête validée : +${xp} XP & +${gems} 💎 !`); }
+    function openMysteryChest() { if (!(profile.streak >= 3 && (profile.streak - profile.chestClaimedAtStreak) >= 3)) { showToast("🔒 Atteins 3 jours de série !"); return; } profile.chestClaimedAtStreak = profile.streak; profile.xp += 150; profile.gems += 60; saveAll(); renderPlanningAndQuests(); spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, 65); showToast("🎁 COFFRE OUVERT : +150 XP & +60 💎 !"); }
+    function completeSession(type) { profile.xp += 120; profile.gems += 30; markActiveToday(); saveAll(); renderPlanningAndQuests(); spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, 55); showToast(`🏆 Séance ${type} terminée : +120 XP & +30 💎 !`); }
+    function copyWarriorCard() { const lvl = Math.floor(profile.xp / 200) + 1; navigator.clipboard?.writeText(`⚡ TITAN QG ⚡\n👤 ${profile.pseudo} (${profile.title})\n🏅 Niv.${lvl} (${profile.xp} XP) • 🔥 ${profile.streak}j\n💪 Records : ${profile.records.pompes} pompes | ${profile.records.squats} squats | ${profile.records.gainage}s gainage`); showToast("📋 Carte copiée !"); }
+
+    let timerInt = null, timerSec = 0;
+    function playBeep() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(880, ctx.currentTime); gain.gain.setValueAtTime(0.25, ctx.currentTime); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.35); } catch (e) {} }
+    function startTimer(sec, label) { clearInterval(timerInt); timerSec = sec; document.getElementById('timer-label').textContent = label; document.getElementById('timer-modal').classList.add('open'); updateTimerText(); timerInt = setInterval(() => { timerSec--; updateTimerText(); if (timerSec <= 0) { clearInterval(timerInt); playBeep(); showToast("⏰ Repos terminé !"); closeTimer(); } }, 1000); }
+    function adjustTimer(s) { timerSec = Math.max(5, timerSec + s); updateTimerText(); }
+    function updateTimerText() { document.getElementById('timer-display').textContent = `${String(Math.floor(timerSec / 60)).padStart(2, '0')}:${String(timerSec % 60).padStart(2, '0')}`; }
+    function closeTimer() { clearInterval(timerInt); document.getElementById('timer-modal').classList.remove('open'); }
+    function applyTheme(id) { document.body.className = id && id !== 'default' ? `theme-${id}` : ''; }
+
+    function renderShopAndRecords() {
+      const recDefs = Array.of({ key: 'pompes', label: 'Pompes max', unit: 'reps' }, { key: 'squats', label: 'Squats max', unit: 'reps' }, { key: 'gainage', label: 'Gainage planche', unit: 's' }, { key: 'tractions', label: 'Tractions max', unit: 'reps' });
+      document.getElementById('records-grid').innerHTML = recDefs.map(r => `<div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid var(--border-glow);"><div style="font-weight:700; color:var(--text-muted);">${r.label}</div><div style="font-family:'Orbitron'; font-size:1.5rem; color:var(--accent); margin:6px 0;">${Reflect.get(profile.records, r.key) || 0} ${r.unit}</div><button class="btn-titan" style="width:100%; padding:8px; font-size:0.78rem;" onclick="beatRecord('${r.key}')">🚀 +1 Record (+50 XP)</button></div>`).join('');
+      document.getElementById('trophies-grid').innerHTML = TROPHIES.map(t => { const ok = t.check(profile); return `<div style="padding:12px; border-radius:12px; opacity:${ok ? 1 : 0.45}; background:rgba(255,255,255,0.04); border:1px solid ${ok ? 'var(--accent)' : 'rgba(255,255,255,0.1)'};"><div style="font-size:1.8rem;">${ok ? t.icon : '🔒'}</div><div style="font-family:'Orbitron'; font-size:0.88rem; margin-top:4px;">${t.title}</div><small style="color:var(--text-muted);">${t.desc}</small></div>`; }).join('');
+      document.getElementById('shop-avatars').innerHTML = AVATARS.map(a => { const owned = profile.ownedAvatars.includes(a.id), eq = profile.avatar === a.id; return `<div style="display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid ${eq ? 'var(--primary)' : 'rgba(255,255,255,0.1)'};"><div style="display:flex; align-items:center; gap:10px;">${a.svg}<div><div style="font-weight:800;">${a.name}</div><small style="color:var(--accent);">${owned ? 'Débloqué' : a.cost + ' 💎'}</small></div></div><button class="btn-titan ${eq ? 'btn-secondary' : ''}" style="padding:8px 12px; font-size:0.75rem;" onclick="buyOrEquip('avatar','${a.id}',${a.cost})">${eq ? 'Équipé' : owned ? 'Équiper' : 'Acheter'}</button></div>`; }).join('');
+      document.getElementById('shop-themes').innerHTML = THEMES.map(t => { const owned = profile.ownedThemes.includes(t.id), eq = profile.theme === t.id; return `<div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid ${eq ? 'var(--primary)' : 'rgba(255,255,255,0.1)'};"><div style="font-weight:800;">${t.name}</div><small style="color:var(--accent);">${owned ? 'Débloqué' : t.cost + ' 💎'}</small><button class="btn-titan ${eq ? 'btn-secondary' : ''}" style="width:100%; margin-top:8px; padding:8px; font-size:0.75rem;" onclick="buyOrEquip('theme','${t.id}',${t.cost})">${eq ? 'Actif' : owned ? 'Activer' : 'Acheter'}</button></div>`; }).join('');
+      document.getElementById('shop-titles').innerHTML = TITLES.map(t => { const owned = profile.ownedTitles.includes(t.id), eq = profile.title === t.id; return `<div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid ${eq ? 'var(--primary)' : 'rgba(255,255,255,0.1)'};"><div style="font-weight:800;">${t.id}</div><small style="color:var(--accent);">${owned ? 'Débloqué' : t.cost + ' 💎'}</small><button class="btn-titan ${eq ? 'btn-secondary' : ''}" style="width:100%; margin-top:8px; padding:8px; font-size:0.75rem;" onclick="buyOrEquip('title',\`${t.id}\`,${t.cost})">${eq ? 'Porté' : owned ? 'Porter' : 'Acheter'}</button></div>`; }).join('');
+    }
+
+    function beatRecord(key) { Reflect.set(profile.records, key, (Reflect.get(profile.records, key) || 0) + 1); profile.recordsCount = (profile.recordsCount || 0) + 1; profile.xp += 50; profile.gems += 20; markActiveToday(); saveAll(); renderShopAndRecords(); spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, 40); showToast("🏅 RECORD BATTU : +50 XP & +20 💎 !"); }
+    function buyOrEquip(type, id, cost) { const listKey = type === 'avatar' ? 'ownedAvatars' : type === 'theme' ? 'ownedThemes' : 'ownedTitles'; if (!Reflect.get(profile, listKey).includes(id)) { if (profile.gems < cost) { showToast("💎 Pas assez de gemmes !"); return; } profile.gems -= cost; Reflect.get(profile, listKey).push(id); spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, 40); showToast("✨ Objet débloqué !"); } Reflect.set(profile, type, id); if (type === 'theme') applyTheme(id); saveAll(); renderShopAndRecords(); }
+    function switchTab(tab, btn) { document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); if (btn) btn.classList.add('active'); if (tab === 'ranks') renderLeaderboard(); if (tab === 'shop') renderShopAndRecords(); }
+    function setLeaderboardSort(mode) { leaderboardSort = mode; renderLeaderboard(); }
+
+    async function renderLeaderboard() {
+      let players = Array.of({ pseudo: profile.pseudo, title: profile.title, xp: profile.xp, streak: profile.streak, records: profile.recordsCount || 0, avatar: profile.avatar, me: true });
+      if (!isOffline && db) { try { const snap = await db.collection('players').limit(50).get(); players = new Array(); snap.forEach(doc => { const d = doc.data(); players.push({ pseudo: d.pseudo || 'Titan', title: d.title || "Recrue de l'Arène", xp: d.xp || 0, streak: d.streak || 0, records: d.recordsCount || 0, avatar: d.avatar || 'cyber', me: currentUser && doc.id === currentUser.uid }); }); } catch (e) {} }
+      players.sort((a, b) => (Reflect.get(b, leaderboardSort) || 0) - (Reflect.get(a, leaderboardSort) || 0));
+      const totalGlobalXP = players.reduce((acc, p) => acc + (p.xp || 0), 0);
+      document.getElementById('global-challenge-text').textContent = `${totalGlobalXP} / 10 000 XP Collectifs`;
+      document.getElementById('global-challenge-bar').style.width = `${Math.min(100, (totalGlobalXP / 10000) * 100)}%`;
+      const order = Array.of(players.at(1), players.at(0), players.at(2)), ranks = Array.of(2, 1, 3);
+      document.getElementById('podium-container').innerHTML = order.map((p, idx) => { const r = ranks.at(idx); if (!p) return `<div class="podium-col podium-${r}"><small>Place libre</small></div>`; const av = AVATARS.find(a => a.id === p.avatar) || AVATARS.at(0); return `<div class="podium-col podium-${r}"><div style="font-family:'Orbitron'; font-weight:900; color:${r===1?'#ffd700':'#fff'};">#${r}</div><div style="margin:6px auto;">${av.svg}</div><div style="font-weight:800; font-size:0.95rem;">${p.pseudo}</div><small style="color:var(--primary);">${Reflect.get(p, leaderboardSort)} ${leaderboardSort === 'xp' ? 'XP' : leaderboardSort === 'streak' ? '🔥' : '🏅'}</small></div>`; }).join('');
+document.getElementById('leaderboard-list').innerHTML = players.map((p, i) => <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; margin-bottom:8px; border-radius:12px; background:${p.me ? 'rgba(0,240,255,0.14)' : 'rgba(255,255,255,0.03)'}; border:1px solid ${p.me ? 'var(--primary)' : 'rgba(255,255,255,0.08)'};"><div><strong>#${i + 1} ${p.pseudo}</strong> <span class="badge-pill" style="font-size:0.72rem;">${p.title}</span></div><div style="font-family:'Orbitron'; color:var(--accent); font-size:0.88rem;">${p.xp} XP • 🔥${p.streak} • 🏅${p.records}</div></div>).join('');
+}
+function logoutUser() { if (auth && !isOffline) auth.signOut(); currentUser = null; isOffline = false; showScreen('screen-auth'); }
