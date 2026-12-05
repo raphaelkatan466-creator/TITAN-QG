@@ -76,25 +76,98 @@ Dans Google Search Console, choisis la propriété correspondant à l'URL du sit
 
 Le fichier Google Search Console googleb4eb5c2ae843f23f.html est conservé à la racine du dépôt et dans public/ afin d'être inclus dans le dossier publié.
 
-## Firebase
+## Firebase : activer les comptes et la synchronisation
 
-Les paramètres du client sont lus depuis :
+Le site contient déjà les parcours Firebase suivants :
+- création de compte par e-mail et mot de passe, avec vérification de l'adresse e-mail ;
+- connexion à un compte existant ;
+- connexion / création du compte avec Google ;
+- réinitialisation du mot de passe ;
+- profil, préférences d'accueil et journal synchronisés avec Cloud Firestore ;
+- salon communautaire réservé aux comptes dont l'adresse e-mail est vérifiée.
 
-- VITE_FIREBASE_API_KEY
-- VITE_FIREBASE_AUTH_DOMAIN
-- VITE_FIREBASE_PROJECT_ID
-- VITE_FIREBASE_APP_ID
-- VITE_FIREBASE_MESSAGING_SENDER_ID
+Tant que les paramètres de l'application Web ne sont pas ajoutés au build GitHub Pages, ces boutons affichent un message expliquant que Firebase n'est pas configuré. Le mode invité reste disponible et conserve les données sur le navigateur utilisé.
 
-La configuration Web Firebase ne remplace jamais les règles de sécurité. Déploie les règles après vérification :
+### 1. Créer ou vérifier ton projet Firebase
 
-   firebase deploy --only firestore:rules
+1. Ouvre la [console Firebase](https://console.firebase.google.com/).
+2. Crée un projet, ou ouvre le projet existant que tu souhaites utiliser.
+3. Dans les paramètres du projet, ajoute une application Web (icône `</>`) nommée `TITAN QG`.
+4. Copie les paramètres de l'application Web. Tu auras besoin de `apiKey`, `authDomain`, `projectId`, `appId` et, si fourni, `messagingSenderId`.
+5. Vérifie que le `projectId` choisi correspond au projet que tu souhaites utiliser. Le fichier `.firebaserc` de ce dépôt cible actuellement `titan-qg` pour les commandes Firebase CLI ; si ton identifiant est différent, adapte ce fichier avant de déployer les règles.
 
-Le projet par défaut est titan-qg. Vérifie le projet cible avant le déploiement. Aucun compte de service, mot de passe ou clé privée ne doit être ajouté au dépôt.
+### 2. Activer les fournisseurs de connexion
 
-## Offre gratuite Firebase
+Dans Firebase Console :
+1. Ouvre **Authentication** puis **Sign-in method** / **Méthode de connexion**.
+2. Active **Email/Password**.
+3. Active **Google** et renseigne l'adresse e-mail d'assistance demandée par Firebase.
+4. Dans les paramètres d'Authentication, ouvre **Authorized domains** / **Domaines autorisés** et ajoute exactement `raphaelkatan466-creator.github.io` (sans `https://`, sans chemin).
+5. Pour développer en local, ajoute aussi `localhost` si Firebase ne l'a pas déjà dans la liste.
 
-La structure évite Cloud Functions et Cloud Storage. Firestore propose des quotas sans frais dans le forfait Spark, sous réserve des limites et conditions Firebase en vigueur. En cas de dépassement d'un quota Spark, le service concerné peut être suspendu jusqu'à la période suivante. N'associe pas de compte de facturation si tu souhaites rester exclusivement sur le gratuit.
+Le site utilise une fenêtre Google lorsque le navigateur l'autorise et bascule vers une redirection si les fenêtres pop-up sont bloquées. Pour un compte créé avec e-mail et mot de passe, le lien de vérification reçu par e-mail doit être ouvert avant la connexion.
+
+### 3. Créer la base Firestore
+
+1. Dans Firebase Console, ouvre **Firestore Database**.
+2. Crée une base Cloud Firestore.
+3. Choisis une région adaptée à tes utilisateurs (par exemple une région européenne) : l'emplacement d'une base est un choix important à faire au moment de sa création.
+4. Ouvre l'onglet **Rules** et publie le contenu du fichier `firestore.rules` de ce dépôt.
+
+Les profils, préférences et journaux sont stockés sous `users/{uid}` et `users/{uid}/workouts`. Les règles limitent chaque utilisateur à ses propres documents. Les publications communautaires sont accessibles aux membres vérifiés.
+
+Pour publier les règles depuis un terminal avec Firebase CLI :
+
+```bash
+npm install
+npm install -g firebase-tools
+firebase login
+firebase use titan-qg
+firebase deploy --only firestore:rules
+```
+
+Si tu utilises un autre identifiant de projet, sélectionne-le avec `firebase use --add` ou remplace la cible `titan-qg` avant la commande de déploiement. Vérifie toujours le projet affiché par la CLI avant de publier.
+
+### 4. Relier la configuration au site GitHub Pages
+
+Le site publié est compilé par GitHub Actions. Il faut donc renseigner les variables du dépôt pour que la configuration Firebase soit intégrée au prochain build :
+
+1. Ouvre le dépôt GitHub **TITAN-QG**.
+2. Va dans **Settings → Secrets and variables → Actions → Variables**.
+3. Crée une variable par ligne, avec exactement ces noms et les valeurs copiées dans la configuration de l'application Web Firebase :
+
+| Nom de variable GitHub | Champ Firebase |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+
+4. Enregistre les variables.
+5. Ouvre l'onglet **Actions**, sélectionne **Build and deploy TITAN QG to GitHub Pages**, puis lance **Run workflow** sur `main` (ou pousse un commit sur `main`).
+
+Ces valeurs de configuration Web sont intégrées au JavaScript livré au navigateur : elles ne sont pas des mots de passe ni des clés d'administration. Leur présence dans le code livré au navigateur est normale. La protection des données repose sur les règles Firestore et la configuration Authentication. **Ne place jamais de clé privée de compte de service, de mot de passe ou de fichier JSON d'administration dans le dépôt, dans les variables VITE_ ou dans le navigateur.**
+
+Pour travailler en local, copie `.env.example` vers `.env.local` et renseigne les mêmes valeurs, puis lance `npm run dev`.
+
+### 5. Vérifier que tout fonctionne
+
+Après le déploiement :
+- le statut de connexion ne doit plus indiquer que Firebase n'est pas configuré ;
+- crée un compte de test avec e-mail et mot de passe, puis ouvre le lien de vérification reçu ;
+- déconnecte-toi et reconnecte-toi avec ce même compte ;
+- essaie **Continuer avec Google** ;
+- enregistre une entrée dans le journal, recharge la page et vérifie qu'elle est toujours présente ;
+- vérifie que tes préférences d'accueil restent associées au compte après une reconnexion.
+
+Si l'écran indique que le domaine n'est pas autorisé, vérifie l'étape 2. Si Firestore refuse une écriture ou une lecture, vérifie que les règles du dépôt ont bien été publiées sur le même projet que celui indiqué par `VITE_FIREBASE_PROJECT_ID`.
+
+## Fonctionnalités gratuites et limites
+
+Le projet privilégie les fonctions Firebase compatibles avec un démarrage sans frais : Firebase Authentication par e-mail / Google et Cloud Firestore dans les quotas du forfait Spark. Au moment de la rédaction, Firebase annonce pour Cloud Firestore Standard un quota sans frais de 1 Gio stocké, 50 000 lectures de documents par jour et 20 000 écritures par jour. Ces plafonds et leurs conditions peuvent évoluer ; au-delà des quotas Spark, le service concerné peut être interrompu jusqu'au cycle suivant. N'ajoute pas de compte de facturation et ne passe pas au forfait Blaze si ton objectif est de rester sans frais.
+
+Les favoris d'exercices restent enregistrés localement dans le navigateur. Le mode invité reste local : ses données ne sont pas automatiquement synchronisées sur le cloud. Les fonctions de connexion, le journal cloud et la communauté nécessitent les étapes Firebase ci-dessus.
 
 ## Sécurité et limites
 
