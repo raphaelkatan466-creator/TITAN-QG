@@ -269,7 +269,7 @@ function renderQuests() {
     const done = completed.includes(key);
     return '<button class="quest-item ' + (done ? 'done' : '') + '" type="button" data-quest="' + quest.id + '"' + (done ? ' disabled' : '') + '>' +
       '<span class="quest-check">' + (done ? '✓' : '+') + '</span>' +
-      '<span class="quest-copy"><b>' + escapeHTML(quest.title) + '</b><small>+' + quest.reward + ' XP · +3 gemmes</small></span>' +
+      '<span class="quest-copy"><b>' + escapeHTML(quest.title) + '</b><small>+' + quest.reward + ' XP · +3 gemmes · +100 pièces</small></span>' +
       '<span class="quest-arrow">' + (done ? 'Terminé' : 'Valider') + '</span></button>';
   }).join('');
 }
