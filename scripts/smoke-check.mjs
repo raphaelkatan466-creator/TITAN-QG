@@ -122,6 +122,6 @@ if (failures.length) {
   process.exit(1);
 }
 
-const formCount = (html.match(/<form\\b/g) || []).length;
+const formCount = (html.match(/<form\b/g) || []).length;
 console.log('TITAN QG smoke checks passed: ' + ids.length + ' HTML ids, ' +
   usedIds.length + ' JavaScript selectors, ' + tabNames.length + ' navigation tabs, ' + formCount + ' forms.');
