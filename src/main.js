@@ -1,12 +1,14 @@
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile
 } from 'firebase/auth';
@@ -130,6 +132,10 @@ function setAuthMode(mode) {
   $('registerTab').classList.toggle('active', registering);
   $('nameField').hidden = !registering;
   $('displayName').required = registering;
+  $('confirmPasswordField').hidden = !registering;
+  $('confirmPassword').required = registering;
+  $('confirmPassword').value = '';
+  $('password').minLength = registering ? 8 : 6;
   $('authHeading').textContent = registering ? 'Rejoins le QG.' : 'Content de te revoir.';
   $('authSubheading').textContent = registering
     ? 'Crée ton espace personnel en quelques instants.'
@@ -147,6 +153,35 @@ function setView(isLoggedIn) {
   $('connectionStatus').textContent = state.local
     ? 'Mode local'
     : (isLoggedIn ? 'Firebase connecté' : (firebaseReady ? 'Firebase disponible' : 'Firebase à configurer'));
+}
+
+function renderPreferenceSummary() {
+  const experienceLabels = {
+    discovery: 'Je découvre les bases',
+    basics: 'Je connais quelques mouvements',
+    explore: 'Je préfère explorer librement'
+  };
+  const interestLabels = {
+    exercises: 'Exercices',
+    journal: 'Journal',
+    technique: 'Technique et sécurité',
+    activity: 'Statistiques',
+    mobility: 'Mobilité et récupération'
+  };
+  const equipmentLabels = {
+    none: 'Sans matériel',
+    bands: 'Élastiques',
+    dumbbells: 'Haltères',
+    machines: 'Machines de salle',
+    unsure: 'À découvrir'
+  };
+  const interests = (state.profile.trainingInterests || []).map((key) => interestLabels[key]).filter(Boolean);
+  const equipment = (state.profile.equipmentPreferences || []).map((key) => equipmentLabels[key]).filter(Boolean);
+  const parts = [];
+  if (experienceLabels[state.profile.experienceLevel]) parts.push(experienceLabels[state.profile.experienceLevel]);
+  if (interests.length) parts.push(interests.join(', '));
+  if (equipment.length) parts.push(equipment.join(', '));
+  $('profilePreferenceSummary').textContent = parts.length ? parts.join(' · ') : 'Pas encore renseignées.';
 }
 
 function renderStats() {
@@ -169,6 +204,7 @@ function renderStats() {
   $('profileAvatarPreview').textContent = profile.avatar || 'T';
   $('profileDisplayName').value = profile.displayName || 'Titan';
   $('profileAvatar').value = profile.avatar || 'T';
+  renderPreferenceSummary();
 }
 
 function renderQuests() {
@@ -367,6 +403,14 @@ async function saveProfile() {
     streak: Math.max(0, Math.floor(Number(state.profile.streak) || 0)),
     lastActiveDate: String(state.profile.lastActiveDate || ''),
     completedQuests: Array.isArray(state.profile.completedQuests) ? state.profile.completedQuests.slice(-1000) : [],
+    onboardingCompleted: state.profile.onboardingCompleted === true,
+    experienceLevel: ['discovery', 'basics', 'explore'].includes(state.profile.experienceLevel) ? state.profile.experienceLevel : '',
+    trainingInterests: Array.isArray(state.profile.trainingInterests)
+      ? state.profile.trainingInterests.filter((item) => ['exercises', 'journal', 'technique', 'activity', 'mobility'].includes(item)).slice(0, 5)
+      : [],
+    equipmentPreferences: Array.isArray(state.profile.equipmentPreferences)
+      ? state.profile.equipmentPreferences.filter((item) => ['none', 'bands', 'dumbbells', 'machines', 'unsure'].includes(item)).slice(0, 5)
+      : [],
     updatedAt: serverTimestamp()
   };
   await setDoc(doc(db, 'users', state.user.uid), payload, { merge: true });
@@ -440,6 +484,7 @@ async function enterCloud(user) {
   }
   setView(true);
   renderApp();
+  if (!state.profile.onboardingCompleted) openOnboarding();
   startCloudListeners();
 }
 
@@ -457,7 +502,93 @@ function enterLocal() {
   }
   setView(true);
   renderApp();
-  toast('Espace local ouvert sur cet appareil.');
+  if (!state.profile.onboardingCompleted) openOnboarding();
+  toast('Espace invité ouvert sur cet appareil.');
+}
+
+function openOnboarding() {
+  const interests = Array.isArray(state.profile.trainingInterests) ? state.profile.trainingInterests : [];
+  const equipment = Array.isArray(state.profile.equipmentPreferences) ? state.profile.equipmentPreferences : [];
+  document.querySelectorAll('input[name="trainingInterest"]').forEach((input) => {
+    input.checked = interests.includes(input.value);
+  });
+  document.querySelectorAll('input[name="equipmentPreference"]').forEach((input) => {
+    input.checked = equipment.includes(input.value);
+  });
+  $('experienceLevel').value = state.profile.experienceLevel || '';
+  $('onboardingMessage').textContent = '';
+  $('onboardingModal').hidden = false;
+  $('experienceLevel').focus();
+}
+
+function closeOnboarding() {
+  $('onboardingModal').hidden = true;
+}
+
+async function saveOnboarding(event) {
+  event.preventDefault();
+  const interests = [...document.querySelectorAll('input[name="trainingInterest"]:checked')].map((input) => input.value).slice(0, 5);
+  const equipment = [...document.querySelectorAll('input[name="equipmentPreference"]:checked')].map((input) => input.value).slice(0, 5);
+  const experienceLevel = $('experienceLevel').value;
+  if (!experienceLevel) {
+    $('onboardingMessage').textContent = 'Choisis la réponse qui te correspond le mieux.';
+    $('onboardingMessage').className = 'form-message error';
+    return;
+  }
+  if (!interests.length) {
+    $('onboardingMessage').textContent = 'Choisis au moins un sujet que tu aimerais retrouver dans ton QG.';
+    $('onboardingMessage').className = 'form-message error';
+    return;
+  }
+
+  const previous = {
+    ...state.profile,
+    trainingInterests: [...(state.profile.trainingInterests || [])],
+    equipmentPreferences: [...(state.profile.equipmentPreferences || [])]
+  };
+  state.profile.onboardingCompleted = true;
+  state.profile.experienceLevel = experienceLevel;
+  state.profile.trainingInterests = interests;
+  state.profile.equipmentPreferences = equipment;
+  const submitButton = $('onboardingForm').querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    if (state.local) {
+      if (!saveLocalState()) throw new Error('La sauvegarde locale est indisponible.');
+    } else {
+      await saveProfile();
+    }
+    closeOnboarding();
+    renderApp();
+    toast('Tes préférences ont été enregistrées.');
+  } catch (error) {
+    state.profile = previous;
+    $('onboardingMessage').textContent = 'Impossible d’enregistrer tes réponses. Vérifie la connexion puis réessaie.';
+    $('onboardingMessage').className = 'form-message error';
+    console.error('Onboarding save failed:', error);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+async function skipOnboarding() {
+  const previous = { ...state.profile };
+  state.profile.onboardingCompleted = true;
+  try {
+    if (state.local) {
+      if (!saveLocalState()) throw new Error('La sauvegarde locale est indisponible.');
+    } else {
+      await saveProfile();
+    }
+    closeOnboarding();
+    renderApp();
+    toast('Tu pourras renseigner tes préférences depuis ton profil.');
+  } catch (error) {
+    state.profile = previous;
+    $('onboardingMessage').textContent = 'Impossible d’enregistrer ce choix. Réessaie.';
+    $('onboardingMessage').className = 'form-message error';
+    console.error('Onboarding skip failed:', error);
+  }
 }
 
 function switchTab(name) {
@@ -485,9 +616,14 @@ function friendlyAuthError(error) {
     'auth/user-disabled': 'Ce compte est désactivé.',
     'auth/too-many-requests': 'Trop de tentatives. Réessaie plus tard.',
     'auth/popup-closed-by-user': 'La fenêtre Google a été fermée.',
+    'auth/popup-blocked': 'La fenêtre Google a été bloquée. Autorise les fenêtres pop-up ou réessaie.',
+    'auth/operation-not-allowed': 'Cette méthode de connexion n’est pas activée dans Firebase Authentication.',
+    'auth/unauthorized-domain': 'Le domaine du site n’est pas autorisé dans Firebase Authentication. Ajoute raphaelkatan466-creator.github.io aux domaines autorisés.',
+    'auth/account-exists-with-different-credential': 'Cette adresse est déjà associée à une autre méthode de connexion. Essaie la méthode utilisée lors de la création du compte.',
+    'auth/invalid-api-key': 'La clé de configuration Firebase est absente ou incorrecte.',
     'auth/network-request-failed': 'Connexion réseau impossible. Vérifie Internet puis réessaie.'
   };
-  return messages[error?.code] || error?.message || 'Une erreur est survenue. Réessaie.';
+  return messages[error?.code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
 }
 
 async function handleAuth(event) {
@@ -505,6 +641,8 @@ async function handleAuth(event) {
   try {
     if (state.mode === 'register') {
       if (displayName.length < 2) throw new Error('Choisis un pseudo de 2 caractères minimum.');
+      if (password.length < 8) throw new Error('Choisis un mot de passe d’au moins 8 caractères.');
+      if (password !== $('confirmPassword').value) throw new Error('Les deux mots de passe ne correspondent pas.');
       const credential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(credential.user, { displayName: displayName.slice(0, 24) });
       await setDoc(doc(db, 'users', credential.user.uid), {
@@ -559,12 +697,23 @@ async function handleResetPassword() {
 
 async function handleGoogleSignIn() {
   if (!firebaseReady || !auth) {
-    showAuthMessage('Configure Firebase pour activer la connexion Google.', true);
+    showAuthMessage('Configure Firebase pour activer la connexion Google. Le mode invité reste disponible.', true);
     return;
   }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, provider);
   } catch (error) {
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error?.code)) {
+      try {
+        await signInWithRedirect(auth, provider);
+        return;
+      } catch (redirectError) {
+        showAuthMessage(friendlyAuthError(redirectError), true);
+        return;
+      }
+    }
     showAuthMessage(friendlyAuthError(error), true);
   }
 }
@@ -722,6 +871,9 @@ function handleAuthState(user) {
 $('loginTab').addEventListener('click', () => setAuthMode('login'));
 $('registerTab').addEventListener('click', () => setAuthMode('register'));
 $('authForm').addEventListener('submit', handleAuth);
+$('onboardingForm').addEventListener('submit', saveOnboarding);
+$('skipOnboarding').addEventListener('click', skipOnboarding);
+$('editPreferences').addEventListener('click', openOnboarding);
 $('resetPassword').addEventListener('click', handleResetPassword);
 $('googleSignIn').addEventListener('click', handleGoogleSignIn);
 $('demoButton').addEventListener('click', enterLocal);
@@ -844,7 +996,11 @@ setView(false);
 if (firebaseReady && auth) {
   $('connectionStatus').textContent = 'Firebase disponible';
   onAuthStateChanged(auth, handleAuthState);
+  getRedirectResult(auth).catch((error) => {
+    showAuthMessage(friendlyAuthError(error), true);
+  });
 } else {
-  $('connectionStatus').textContent = 'Mode local disponible';
+  $('connectionStatus').textContent = 'Firebase non configuré · mode invité disponible';
+  showAuthMessage('Tu peux déjà explorer le site comme invité. Pour activer les comptes e-mail et Google, suis le guide Firebase du dépôt GitHub.', false);
 }
 window.addEventListener('beforeunload', stopListeners);
