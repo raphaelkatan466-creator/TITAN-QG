@@ -4,39 +4,53 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d18">
-  <meta name="description" content="TITAN QG — ton espace d'entraînement, de progression et de communauté.">
-  <title>TITAN QG — Arène & progression</title>
+  <meta name="description" content="TITAN QG est ton espace personnel pour suivre tes séances, découvrir des routines adaptables et avancer à ton rythme, sans comparaison.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="googlebot" content="index,follow">
+  <title>TITAN QG — Journal d'entraînement et progression personnelle</title>
+  <link rel="canonical" id="canonicalUrl">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TITAN QG">
+  <meta property="og:title" content="TITAN QG — Journal d'entraînement et progression personnelle">
+  <meta property="og:description" content="Organise tes séances, garde une trace de tes efforts et avance à ton rythme avec TITAN QG.">
+  <meta property="og:url" id="ogUrl" content="">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="TITAN QG — Progression personnelle">
+  <meta name="twitter:description" content="Un espace simple pour organiser tes séances et suivre tes progrès à ton rythme.">
 </head>
-<body>
+<body id="top">
+  <a class="skip-link" href="#mainContent">Aller au contenu principal</a>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="TITAN QG, accueil"><span class="brand-mark">T</span><span>TITAN <b>QG</b></span></a>
-    <div class="topbar-right"><span id="connectionStatus" class="connection-status">Mode de connexion</span><button id="signOutButton" class="button button-quiet" type="button" hidden>Déconnexion</button></div>
+    <a class="brand" href="#top" aria-label="TITAN QG, accueil"><span class="brand-mark">T</span><span>TITAN <b>QG</b></span></a>
+    <div class="topbar-right"><span id="connectionStatus" class="connection-status">Initialisation…</span><button id="signOutButton" class="button button-quiet" type="button" hidden>Déconnexion</button></div>
   </header>
 
-  <main class="page-shell">
+  <main id="mainContent" class="page-shell">
     <section id="authView" class="auth-layout">
       <div class="hero-copy">
         <p class="eyebrow"><span class="pulse-dot"></span> TON ESPACE. TON RYTHME.</p>
         <h1>Construis ta progression,<br><span>sans te comparer.</span></h1>
-        <p class="hero-description">Un QG pour organiser tes séances, garder une trace de tes efforts et échanger avec la communauté.</p>
+        <p class="hero-description">TITAN QG réunit au même endroit ton journal d'entraînement, des idées de routines faciles à adapter et un espace pour échanger avec une communauté bienveillante.</p>
         <div class="hero-points">
           <div><span class="point-icon">01</span><span>Un suivi personnel et privé</span></div>
           <div><span class="point-icon">02</span><span>Des séances adaptables à ton niveau</span></div>
-          <div><span class="point-icon">03</span><span>Une communauté bienveillante</span></div>
+          <div><span class="point-icon">03</span><span>Une communauté basée sur l'entraide</span></div>
         </div>
+        <div class="hero-note"><span class="hero-note-icon">✦</span><span>Pas de classement des corps ni de pression : chacun avance à sa façon.</span></div>
       </div>
       <section class="panel auth-panel" aria-labelledby="authHeading">
         <div class="auth-tabs"><button id="loginTab" class="auth-tab active" type="button">Connexion</button><button id="registerTab" class="auth-tab" type="button">Créer un compte</button></div>
         <div class="panel-heading"><p class="eyebrow">ACCÈS AU QG</p><h2 id="authHeading">Content de te revoir.</h2><p id="authSubheading" class="muted">Connecte-toi pour retrouver ton espace.</p></div>
         <form id="authForm">
           <label id="nameField" class="field" hidden for="displayName">Pseudo
-            <input id="displayName" name="displayName" type="text" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo" />
+            <input id="displayName" name="displayName" type="text" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo">
           </label>
           <label class="field" for="email">Adresse e-mail
             <input id="email" name="email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
@@ -54,6 +68,25 @@
       </section>
     </section>
 
+    <section id="publicInfo" class="public-info" aria-labelledby="publicInfoHeading">
+      <div class="public-intro"><p class="eyebrow">DÉCOUVRIR TITAN QG</p><h2 id="publicInfoHeading">Un journal sportif simple, pensé pour durer.</h2><p>TITAN QG est une application web de suivi personnel. Elle aide à organiser ses habitudes, noter ses séances et garder ses repères dans un espace lisible sur ordinateur, tablette et mobile.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-icon">↗</span><h3>Journal de séances</h3><p>Enregistre le nom, la durée et une note sur chaque séance. Retrouve ensuite ton historique dans ton espace personnel.</p></article>
+        <article class="feature-card"><span class="feature-icon">◇</span><h3>Petits objectifs</h3><p>Des défis quotidiens axés sur le mouvement, la récupération et les habitudes positives. Tu peux les adapter à ton quotidien.</p></article>
+        <article class="feature-card"><span class="feature-icon">◎</span><h3>Routines adaptables</h3><p>Découvre des idées simples de mobilité, de stabilité et de mouvement doux, sans matériel spécialisé obligatoire.</p></article>
+        <article class="feature-card"><span class="feature-icon">✦</span><h3>Échanges bienveillants</h3><p>Le salon communautaire permet aux membres connectés de poser des questions, partager des astuces et s'encourager.</p></article>
+      </div>
+      <section class="faq-section" aria-labelledby="faqHeading">
+        <div><p class="eyebrow">QUESTIONS FRÉQUENTES</p><h2 id="faqHeading">À savoir avant de commencer</h2></div>
+        <div class="faq-grid">
+          <article><h3>TITAN QG est-il gratuit ?</h3><p>Le projet est conçu pour utiliser les services Firebase disposant d'un quota gratuit. Les services et limites exacts dépendent de la configuration du projet.</p></article>
+          <article><h3>Faut-il créer un compte ?</h3><p>Tu peux essayer le mode local sans compte. Pour synchroniser ton journal et participer au salon communautaire, une connexion Firebase sera nécessaire.</p></article>
+          <article><h3>Mes séances sont-elles publiques ?</h3><p>Le journal personnel est réservé à ton compte. Seuls les messages que tu publies volontairement dans le salon sont visibles par les autres membres connectés.</p></article>
+          <article><h3>Faut-il suivre un programme strict ?</h3><p>Non. Les routines et petits objectifs sont des idées facultatives. Fais des pauses et choisis uniquement les activités qui te conviennent.</p></article>
+        </div>
+      </section>
+    </section>
+
     <section id="appView" hidden>
       <section class="welcome-row">
         <div><p class="eyebrow"><span class="pulse-dot"></span> ESPACE PERSONNEL</p><h1>Bienvenue, <span id="userName">Titan</span>.</h1><p class="muted">Avance à ton rythme. Chaque séance compte.</p></div>
@@ -61,9 +94,9 @@
       </section>
 
       <nav class="main-nav" aria-label="Navigation principale">
-        <button class="nav-tab active" type="button" data-tab="dashboard">Vue d'ensemble</button>
-        <button class="nav-tab" type="button" data-tab="training">Entraînement</button>
-        <button class="nav-tab" type="button" data-tab="community">Communauté</button>
+        <button class="nav-tab active" type="button" data-tab="dashboard" aria-controls="panel-dashboard" aria-selected="true">Vue d'ensemble</button>
+        <button class="nav-tab" type="button" data-tab="training" aria-controls="panel-training" aria-selected="false">Entraînement</button>
+        <button class="nav-tab" type="button" data-tab="community" aria-controls="panel-community" aria-selected="false">Communauté</button>
       </nav>
 
       <section id="panel-dashboard" class="tab-panel">
