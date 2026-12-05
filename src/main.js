@@ -185,6 +185,54 @@ function renderPreferenceSummary() {
   $('profilePreferenceSummary').textContent = parts.length ? parts.join(' · ') : 'Pas encore renseignées.';
 }
 
+
+const SHOP_THEMES = [
+  { id: 'default', name: 'Signature TITAN', description: 'Le cuivre et le charbon originels du QG.', price: 0, accent: 'Cuivre', swatch: 'linear-gradient(135deg,#171815 0 52%,#c77b4d 52%)' },
+  { id: 'midnight', name: 'Midnight Ops', description: 'Un univers graphite, bleu nuit et acier.', price: 650, accent: 'Bleu acier', swatch: 'linear-gradient(135deg,#101722 0 52%,#6d9fc8 52%)' },
+  { id: 'arctic', name: 'Arctic Core', description: 'Une ambiance claire, givrée et minimaliste.', price: 850, accent: 'Glacier', swatch: 'linear-gradient(135deg,#e8f0f3 0 52%,#5a9da8 52%)' },
+  { id: 'ember', name: 'Ember Protocol', description: 'Un style sombre aux accents rouge braise.', price: 1100, accent: 'Braise', swatch: 'linear-gradient(135deg,#1d1413 0 52%,#d05d45 52%)' }
+];
+function applyTheme() {
+  const owned = Array.isArray(state.profile.ownedThemes) ? state.profile.ownedThemes : ['default'];
+  const theme = owned.includes(state.profile.theme) ? state.profile.theme : 'default';
+  state.profile.theme = theme;
+  document.documentElement.dataset.theme = theme;
+}
+function renderShop() {
+  const host = $('shopItems');
+  if (!host) return;
+  const owned = Array.isArray(state.profile.ownedThemes) ? state.profile.ownedThemes : ['default'];
+  const coins = Math.max(0, Number(state.profile.coins) || 0);
+  host.innerHTML = SHOP_THEMES.map((item) => {
+    const isOwned = owned.includes(item.id);
+    const isActive = state.profile.theme === item.id;
+    const action = isActive ? 'Thème actif' : (isOwned ? 'Appliquer ce thème' : 'Débloquer');
+    const disabled = isActive || (!isOwned && coins < item.price);
+    return '<article class="shop-card ' + (isActive ? 'is-active' : '') + '"><div class="shop-preview theme-preview-' + item.id + '" style="background:' + item.swatch + '"><span>TQG</span><small>' + item.accent.toUpperCase() + '</small></div><div class="shop-card-copy"><div class="shop-card-title"><h4>' + escapeHTML(item.name) + '</h4><span>' + (isOwned ? 'Possédé' : item.price.toLocaleString('fr-FR') + ' ◈') + '</span></div><p>' + escapeHTML(item.description) + '</p><button class="button ' + (isActive ? 'button-outline' : 'button-primary') + ' button-wide" type="button" data-shop-theme="' + item.id + '"' + (disabled ? ' disabled' : '') + '>' + action + '</button></div></article>';
+  }).join('');
+}
+async function purchaseOrApplyTheme(themeId) {
+  const item = SHOP_THEMES.find((entry) => entry.id === themeId);
+  if (!item) return;
+  const owned = Array.isArray(state.profile.ownedThemes) ? state.profile.ownedThemes : ['default'];
+  const alreadyOwned = owned.includes(themeId);
+  if (!alreadyOwned && (Number(state.profile.coins) || 0) < item.price) {
+    toast('Pas encore assez de pièces. Les défis quotidiens en rapportent 100.');
+    return;
+  }
+  const previous = { ...state.profile, ownedThemes: owned.slice() };
+  if (!alreadyOwned) {
+    state.profile.coins = Math.max(0, Number(state.profile.coins) || 0) - item.price;
+    state.profile.ownedThemes = owned.concat(themeId);
+  }
+  state.profile.theme = themeId;
+  if (await saveProfileWithRollback(previous)) {
+    applyTheme();
+    renderStats();
+    toast(alreadyOwned ? 'Thème appliqué à tout le QG.' : 'Nouveau thème débloqué et appliqué !');
+  }
+}
+
 function renderStats() {
   const profile = state.profile;
   const xp = Math.max(0, Number(profile.xp) || 0);
@@ -196,6 +244,11 @@ function renderStats() {
   $('xpText').textContent = inLevel + ' / 200 XP';
   $('xpStat').textContent = String(xp);
   $('gemStat').textContent = String(Math.max(0, Number(profile.gems) || 0));
+  if ($('shopCoins')) $('shopCoins').textContent = String(Math.max(0, Number(profile.coins) || 0));
+  if ($('shopGems')) $('shopGems').textContent = String(Math.max(0, Number(profile.gems) || 0));
+  if ($('shopXp')) $('shopXp').textContent = String(Math.max(0, Number(profile.xp) || 0));
+  applyTheme();
+  renderShop();
   $('streakStat').textContent = (Number(profile.streak) || 0) + ' j';
   $('workoutCountStat').textContent = String(state.workouts.length);
   $('durationStat').textContent = String(state.workouts.reduce((sum, item) => sum + Math.max(0, Number(item.durationMinutes) || 0), 0)) + ' min';
@@ -216,7 +269,7 @@ function renderQuests() {
     const done = completed.includes(key);
     return '<button class="quest-item ' + (done ? 'done' : '') + '" type="button" data-quest="' + quest.id + '"' + (done ? ' disabled' : '') + '>' +
       '<span class="quest-check">' + (done ? '✓' : '+') + '</span>' +
-      '<span class="quest-copy"><b>' + escapeHTML(quest.title) + '</b><small>+' + quest.reward + ' XP · +3 gemmes</small></span>' +
+      '<span class="quest-copy"><b>' + escapeHTML(quest.title) + '</b><small>+' + quest.reward + ' XP · +3 gemmes · +100 pièces</small></span>' +
       '<span class="quest-arrow">' + (done ? 'Terminé' : 'Valider') + '</span></button>';
   }).join('');
 }
@@ -401,6 +454,8 @@ async function saveProfile() {
     theme: String(state.profile.theme || 'default').slice(0, 32),
     xp: Math.max(0, Math.floor(Number(state.profile.xp) || 0)),
     gems: Math.max(0, Math.floor(Number(state.profile.gems) || 0)),
+    coins: Math.max(0, Math.floor(Number(state.profile.coins) || 0)),
+    ownedThemes: Array.isArray(state.profile.ownedThemes) ? [...new Set(state.profile.ownedThemes.filter((item) => ['default', 'midnight', 'arctic', 'ember'].includes(item)))] : ['default'],
     streak: Math.max(0, Math.floor(Number(state.profile.streak) || 0)),
     lastActiveDate: String(state.profile.lastActiveDate || ''),
     completedQuests: Array.isArray(state.profile.completedQuests) ? state.profile.completedQuests.slice(-1000) : [],
@@ -786,10 +841,11 @@ async function completeQuest(questId) {
   state.profile.completedQuests = completed.concat(key).slice(-1000);
   state.profile.xp = (Number(state.profile.xp) || 0) + quest.reward;
   state.profile.gems = (Number(state.profile.gems) || 0) + 3;
+  state.profile.coins = (Number(state.profile.coins) || 0) + 100;
   markDailyActivity();
   if (await saveProfileWithRollback(previous)) {
     renderQuests();
-    toast('Défi validé : +' + quest.reward + ' XP et +3 gemmes.');
+    toast('Défi validé : +' + quest.reward + ' XP, +3 gemmes et +100 pièces.');
   }
 }
 
@@ -908,6 +964,10 @@ $('resetPassword').addEventListener('click', handleResetPassword);
 $('googleSignIn').addEventListener('click', handleGoogleSignIn);
 $('demoButton').addEventListener('click', enterLocal);
 $('signOutButton').addEventListener('click', handleSignOut);
+$('shopItems').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-shop-theme]');
+  if (button && !button.disabled) purchaseOrApplyTheme(button.dataset.shopTheme);
+});
 $('workoutForm').addEventListener('submit', handleWorkoutSubmit);
 $('postForm').addEventListener('submit', handlePostSubmit);
 

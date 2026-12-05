@@ -96,6 +96,7 @@ const tabNames = Array.from(html.matchAll(/data-tab="([^"]+)"/g), (match) => mat
 const panelNames = Array.from(html.matchAll(/\bid="panel-([^"]+)"/g), (match) => match[1]);
 const missingPanels = tabNames.filter((name) => !panelNames.includes(name));
 if (missingPanels.length) failures.push('Navigation tabs without a panel: ' + missingPanels.join(', '));
+if (!html.includes('id="panel-shop"') || !html.includes('id="shopItems"') || !main.includes('purchaseOrApplyTheme') || !html.includes('id="coinsStat"') || !css.includes('.shop-grid')) failures.push('Virtual coin shop and theme purchasing must be wired into the app.');
 
 for (const formId of ['authForm', 'onboardingForm', 'workoutForm', 'postForm', 'profileForm']) {
   if (!html.includes('id="' + formId + '"')) failures.push('Missing form ' + formId + ' in index.html');

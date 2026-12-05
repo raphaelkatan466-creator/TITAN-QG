@@ -212,6 +212,7 @@
         <button class="nav-tab" type="button" data-tab="journal" aria-controls="panel-journal" aria-selected="false"><span>▤</span> Journal & séances</button>
         <button class="nav-tab" type="button" data-tab="community" aria-controls="panel-community" aria-selected="false"><span>◎</span> Communauté</button>
         <button class="nav-tab" type="button" data-tab="profile" aria-controls="panel-profile" aria-selected="false"><span>◉</span> Profil</button>
+        <button class="nav-tab" type="button" data-tab="shop" aria-controls="panel-shop" aria-selected="false"><span>✦</span> Boutique</button>
       </nav>
 
       <section id="panel-dashboard" class="tab-panel">
@@ -225,6 +226,7 @@
           <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Temps consigné</span><strong id="durationStat">0 min</strong><small>Durée déclarée</small></article>
           <article class="stat-card"><span class="stat-icon">✳</span><span class="stat-label">XP personnel</span><strong id="xpStat">0</strong><small>Points ludiques</small></article>
           <article class="stat-card"><span class="stat-icon">◇</span><span class="stat-label">Gemmes</span><strong id="gemStat">0</strong><small>Récompenses du QG</small></article>
+          <article class="stat-card"><span class="stat-icon">◈</span><span class="stat-label">Pièces</span><strong id="coinsStat">300</strong><small>Pour la boutique</small></article>
           <article class="stat-card"><span class="stat-icon">↗</span><span class="stat-label">Série active</span><strong id="streakStat">0 j</strong><small>Sans obligation de rythme</small></article>
           <article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Jours consignés</span><strong id="activeDaysStat">0</strong><small>Sur les 7 derniers jours</small></article>
         </div>
@@ -307,6 +309,15 @@
             <div id="communityFeed" class="community-feed"><p class="muted">Connexion au salon…</p></div>
           </section>
         </div>
+      </section>
+
+
+      <section id="panel-shop" class="tab-panel" hidden>
+        <div class="page-title-row" data-reveal><div><p class="eyebrow">PERSONNALISE TON QG</p><h2>LA BOUTIQUE<br><em>DES TITANS.</em></h2><p class="muted">Échange tes pièces virtuelles contre des ambiances complètes pour toute l’application.</p></div><div class="shop-wallet"><span>◈</span><strong id="shopCoins">300</strong><small>PIÈCES</small></div></div>
+        <section class="panel shop-intro" data-reveal><div><p class="eyebrow">MONNAIE DU JEU</p><h3>Gagne des pièces avec les défis</h3><p>Chaque défi quotidien validé rapporte aussi des pièces. Les gemmes et les XP restent tes autres repères de progression.</p></div><div class="shop-currency"><span>✦</span><b id="shopGems">0</b><small>GEMMES</small><span class="shop-currency-divider"></span><span>↗</span><b id="shopXp">0</b><small>XP</small></div></section>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">COLLECTIONS COMPLÈTES</p><h3>Choisis ton univers</h3></div><span class="soft-tag">Cosmétique · sans paiement</span></div>
+        <div id="shopItems" class="shop-grid" aria-live="polite"></div>
+        <p class="tiny-note">Les thèmes changent les couleurs et l’ambiance de toutes les pages. Les achats sont virtuels, sans argent réel. En mode invité, la progression reste sur cet appareil.</p>
       </section>
 
       <section id="panel-profile" class="tab-panel" hidden>
