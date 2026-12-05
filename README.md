@@ -20,7 +20,7 @@ Les XP et gemmes sont des éléments ludiques calculés par le navigateur. Ils n
 ## Prérequis
 
 - Node.js 24.12 ou plus récent.
-- Un projet Firebase, par défaut titan-qg.
+- Un projet Firebase : `titan-qg-881d8` pour l’installation actuelle.
 - Firebase Authentication et Cloud Firestore si tu souhaites utiliser la synchronisation cloud.
 
 ## Installer et lancer
@@ -94,7 +94,7 @@ Tant que les paramètres de l'application Web ne sont pas ajoutés au build GitH
 2. Crée un projet, ou ouvre le projet existant que tu souhaites utiliser.
 3. Dans les paramètres du projet, ajoute une application Web (icône `</>`) nommée `TITAN QG`.
 4. Copie les paramètres de l'application Web. Tu auras besoin de `apiKey`, `authDomain`, `projectId`, `appId` et, si fourni, `messagingSenderId`.
-5. Vérifie que le `projectId` choisi correspond au projet que tu souhaites utiliser. Le fichier `.firebaserc` de ce dépôt cible actuellement `titan-qg` pour les commandes Firebase CLI ; si ton identifiant est différent, adapte ce fichier avant de déployer les règles.
+5. Vérifie que le `projectId` choisi correspond au projet que tu souhaites utiliser. Le fichier `.firebaserc` de ce dépôt cible le projet `titan-qg-881d8` pour les commandes Firebase CLI. Vérifie que cette cible correspond bien au projet affiché dans la console avant tout déploiement.
 
 ### 2. Activer les fournisseurs de connexion
 
@@ -122,11 +122,11 @@ Pour publier les règles depuis un terminal avec Firebase CLI :
 npm install
 npm install -g firebase-tools
 firebase login
-firebase use titan-qg
+firebase use titan-qg-881d8
 firebase deploy --only firestore:rules
 ```
 
-Si tu utilises un autre identifiant de projet, sélectionne-le avec `firebase use --add` ou remplace la cible `titan-qg` avant la commande de déploiement. Vérifie toujours le projet affiché par la CLI avant de publier.
+Si tu utilises un autre identifiant de projet, sélectionne-le avec `firebase use --add` ou remplace la cible `titan-qg-881d8` avant la commande de déploiement. Vérifie toujours le projet affiché par la CLI avant de publier.
 
 ### 4. Relier la configuration au site GitHub Pages
 
