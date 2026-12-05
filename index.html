@@ -84,6 +84,9 @@
           <label class="field" for="password">Mot de passe
             <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères minimum">
           </label>
+          <label id="confirmPasswordField" class="field" hidden for="confirmPassword">Confirmer le mot de passe
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Répète ton mot de passe">
+          </label>
           <button id="authSubmit" class="button button-primary button-wide" type="submit">Se connecter <span>↗</span></button>
         </form>
         <div class="auth-helpers">
@@ -92,8 +95,8 @@
         </div>
         <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
         <div class="divider"><span>OU</span></div>
-        <button id="demoButton" class="button button-quiet button-wide" type="button">Explorer en mode local <span>→</span></button>
-        <p class="tiny-note">Le mode local conserve les données sur cet appareil. La synchronisation cloud nécessite une configuration Firebase valide.</p>
+        <button id="demoButton" class="button button-quiet button-wide" type="button">Explorer comme invité, hors ligne <span>→</span></button>
+        <p class="tiny-note">L’espace invité fonctionne sans compte et garde tes données sur cet appareil. Un petit questionnaire te permet de personnaliser ton QG.</p>
         <div class="auth-security"><span>◈</span> JOURNAL PERSONNEL · DONNÉES PRIVÉES</div>
       </section>
     </section>
@@ -122,6 +125,51 @@
         <div><b>Le bon rythme est le tien.</b><p>Les fiches sont pédagogiques et les objectifs facultatifs. Prends conseil auprès d'un adulte de confiance ou d'un professionnel qualifié pour toute question sur la pratique sportive.</p></div>
       </section>
     </section>
+
+    <div id="onboardingModal" class="onboarding-backdrop" hidden>
+      <section class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboardingHeading" tabindex="-1">
+        <div class="onboarding-topline"><span class="auth-kicker-mark">T</span><span class="eyebrow">CONFIGURATION PERSONNELLE · TITAN QG</span></div>
+        <p class="eyebrow">QUELQUES QUESTIONS POUR COMMENCER</p>
+        <h2 id="onboardingHeading">Bienvenue dans ton QG.</h2>
+        <p class="muted onboarding-intro">Ces réponses servent uniquement à personnaliser les sections proposées. Elles ne créent pas de programme sportif automatique et tu pourras les modifier plus tard.</p>
+        <form id="onboardingForm" class="onboarding-form">
+          <fieldset class="onboarding-question">
+            <legend>1. Qu’aimerais-tu retrouver dans TITAN QG ? <small>Tu peux choisir plusieurs réponses.</small></legend>
+            <div class="onboarding-choice-grid">
+              <label class="onboarding-choice"><input type="checkbox" name="trainingInterest" value="exercises"><span><b>Découvrir les exercices</b><small>Comprendre les mouvements et le matériel.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="trainingInterest" value="journal"><span><b>Tenir mon journal</b><small>Conserver mes activités et mes notes.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="trainingInterest" value="technique"><span><b>Apprendre les bons repères</b><small>Technique, sécurité et vocabulaire.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="trainingInterest" value="activity"><span><b>Voir mes statistiques</b><small>Retrouver les activités que j’ai notées.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="trainingInterest" value="mobility"><span><b>Mobilité et récupération</b><small>Découvrir les pauses et le retour au calme.</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="onboarding-question">
+            <legend>2. Comment préfères-tu découvrir la musculation ?</legend>
+            <label class="field" for="experienceLevel"><span class="sr-only">Choisis ton expérience</span>
+              <select id="experienceLevel" required>
+                <option value="">Choisir une réponse…</option>
+                <option value="discovery">Je découvre et je veux apprendre les bases.</option>
+                <option value="basics">Je connais déjà quelques mouvements.</option>
+                <option value="explore">Je préfère explorer librement, à mon rythme.</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset class="onboarding-question">
+            <legend>3. Quel matériel souhaites-tu découvrir ? <small>Question facultative.</small></legend>
+            <div class="onboarding-choice-grid equipment-grid">
+              <label class="onboarding-choice"><input type="checkbox" name="equipmentPreference" value="none"><span><b>Sans matériel</b><small>Des mouvements au poids du corps.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="equipmentPreference" value="bands"><span><b>Élastiques</b><small>Des accessoires simples.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="equipmentPreference" value="dumbbells"><span><b>Haltères</b><small>Découvrir le matériel libre.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="equipmentPreference" value="machines"><span><b>Machines de salle</b><small>Comprendre leur utilisation.</small></span></label>
+              <label class="onboarding-choice"><input type="checkbox" name="equipmentPreference" value="unsure"><span><b>Je ne sais pas encore</b><small>Je souhaite d’abord explorer.</small></span></label>
+            </div>
+          </fieldset>
+          <p id="onboardingMessage" class="form-message" role="status" aria-live="polite"></p>
+          <div class="onboarding-actions"><button id="skipOnboarding" class="button button-quiet" type="button">Passer pour le moment</button><button class="button button-primary" type="submit">Enregistrer mes préférences <span>↗</span></button></div>
+        </form>
+        <p class="tiny-note">Tu n’as pas besoin de renseigner ton poids, ta taille ou d’autres informations personnelles pour utiliser TITAN QG.</p>
+      </section>
+    </div>
 
     <section id="appView" hidden>
       <section class="welcome-row" data-reveal>
@@ -251,6 +299,10 @@
               <button class="button button-primary" type="submit">Enregistrer mon profil <span>↗</span></button>
             </form>
             <p class="tiny-note">Ton pseudo et ton avatar sont les seules informations de profil modifiables ici. Ne publie jamais de données personnelles.</p>
+            <div class="preference-summary">
+              <div><p class="eyebrow">MES PRÉFÉRENCES</p><p id="profilePreferenceSummary" class="muted">Pas encore renseignées.</p></div>
+              <button id="editPreferences" class="button button-outline" type="button">Modifier</button>
+            </div>
           </section>
         </div>
       </section>

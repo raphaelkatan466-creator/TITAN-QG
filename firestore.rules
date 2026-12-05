@@ -19,6 +19,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'displayName', 'avatar', 'theme', 'xp', 'gems',
           'streak', 'lastActiveDate', 'completedQuests',
+          'onboardingCompleted', 'experienceLevel', 'trainingInterests', 'equipmentPreferences',
           'createdAt', 'updatedAt'
         ])
         && (!('displayName' in request.resource.data)
@@ -45,7 +46,17 @@ service cloud.firestore {
             && request.resource.data.streak <= 10000))
         && (!('completedQuests' in request.resource.data)
           || (request.resource.data.completedQuests is list
-            && request.resource.data.completedQuests.size() <= 1000));
+            && request.resource.data.completedQuests.size() <= 1000))
+        && (!('onboardingCompleted' in request.resource.data)
+          || request.resource.data.onboardingCompleted is bool)
+        && (!('experienceLevel' in request.resource.data)
+          || request.resource.data.experienceLevel in ['', 'discovery', 'basics', 'explore'])
+        && (!('trainingInterests' in request.resource.data)
+          || (request.resource.data.trainingInterests is list
+            && request.resource.data.trainingInterests.size() <= 5))
+        && (!('equipmentPreferences' in request.resource.data)
+          || (request.resource.data.equipmentPreferences is list
+            && request.resource.data.equipmentPreferences.size() <= 5));
       allow delete: if false;
 
       match /workouts/{workoutId} {

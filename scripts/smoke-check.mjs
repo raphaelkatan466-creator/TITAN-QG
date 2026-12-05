@@ -23,12 +23,12 @@ const panelNames = Array.from(html.matchAll(/\bid="panel-([^"]+)"/g), (match) =>
 const missingPanels = tabNames.filter((name) => !panelNames.includes(name));
 if (missingPanels.length) failures.push('Navigation tabs without a panel: ' + missingPanels.join(', '));
 
-for (const formId of ['authForm', 'workoutForm', 'postForm']) {
+for (const formId of ['authForm', 'onboardingForm', 'workoutForm', 'postForm']) {
   if (!html.includes('id="' + formId + '"')) failures.push('Missing form ' + formId + ' in index.html');
   if (!main.includes("$('" + formId + "').addEventListener('submit'")) failures.push('Missing submit handler for ' + formId);
 }
 
-for (const buttonId of ['loginTab', 'registerTab', 'resetPassword', 'googleSignIn', 'demoButton', 'signOutButton']) {
+for (const buttonId of ['loginTab', 'registerTab', 'resetPassword', 'googleSignIn', 'demoButton', 'signOutButton', 'skipOnboarding', 'editPreferences']) {
   if (!main.includes("$('" + buttonId + "').addEventListener")) failures.push('Missing click handler for ' + buttonId);
 }
 
@@ -37,6 +37,15 @@ if (!html.includes('name="description"') || !html.includes('name="robots"')) {
 }
 if (!css.includes('@media (prefers-reduced-motion: reduce)')) {
   failures.push('Missing reduced-motion accessibility styles');
+}
+for (const requiredId of ['confirmPasswordField', 'confirmPassword', 'onboardingModal', 'experienceLevel', 'onboardingMessage', 'profilePreferenceSummary']) {
+  if (!ids.includes(requiredId)) failures.push('Missing authentication/onboarding interface element: ' + requiredId);
+}
+for (const authFeature of ['createUserWithEmailAndPassword', 'signInWithEmailAndPassword', 'signInWithPopup', 'signInWithRedirect', 'getRedirectResult', 'sendEmailVerification']) {
+  if (!main.includes(authFeature)) failures.push('Missing Firebase authentication feature: ' + authFeature);
+}
+for (const onboardingFeature of ['openOnboarding', 'saveOnboarding', 'skipOnboarding', 'trainingInterests', 'equipmentPreferences']) {
+  if (!main.includes(onboardingFeature)) failures.push('Missing onboarding flow feature: ' + onboardingFeature);
 }
 if (!html.includes('/src/main.js')) failures.push('Main JavaScript module is not loaded by index.html');
 if (!html.includes('href="/src/styles.css"')) failures.push('Stylesheet must be linked independently from JavaScript');
