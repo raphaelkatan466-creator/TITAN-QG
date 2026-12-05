@@ -217,7 +217,7 @@ async function purchaseOrApplyTheme(themeId) {
   const owned = Array.isArray(state.profile.ownedThemes) ? state.profile.ownedThemes : ['default'];
   const alreadyOwned = owned.includes(themeId);
   if (!alreadyOwned && (Number(state.profile.coins) || 0) < item.price) {
-    toast('Pas encore assez de pièces. Les défis quotidiens en rapporttent 100.');
+    toast('Pas encore assez de pièces. Les défis quotidiens en rapportent 100.');
     return;
   }
   const previous = { ...state.profile, ownedThemes: owned.slice() };
