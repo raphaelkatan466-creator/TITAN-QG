@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - amelioration-ui-seo-2026
+      - fix-github-pages-seo-sitemap-2026
   pull_request:
     branches:
       - main
