@@ -20,7 +20,7 @@ try {
   throw new Error('VITE_SITE_URL must be a complete public URL, for example https://your-domain.example/');
 }
 
-if (!['https:', 'http:'].includes(siteUrl.protocol) || siteUrl.hostname === 'example.com' || siteUrl.hostname.endsWith('.example')) {
+if (siteUrl.protocol !== 'https:' || siteUrl.hostname === 'example.com' || siteUrl.hostname.endsWith('.example')) {
   throw new Error('VITE_SITE_URL must be the real public website URL, not a placeholder.');
 }
 
@@ -29,11 +29,12 @@ siteUrl.hash = '';
 if (!siteUrl.pathname.endsWith('/')) siteUrl.pathname += '/';
 
 const canonical = siteUrl.toString();
+const sitemapLocation = canonical.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const lastmod = new Date().toISOString().slice(0, 10);
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   '  <url>\n' +
-  '    <loc>' + canonical + '</loc>\n' +
+  '    <loc>' + sitemapLocation + '</loc>\n' +
   '    <lastmod>' + lastmod + '</lastmod>\n' +
   '  </url>\n' +
   '</urlset>\n';
