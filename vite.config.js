@@ -7,5 +7,34 @@ export default defineConfig({
   },
   preview: {
     host: '0.0.0.0'
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'firebase-firestore',
+              test: /node_modules[\\/](?:firebase[\\/]firestore|@firebase[\\/]firestore)(?:[\\/]|$)/,
+              priority: 30,
+              minSize: 12000
+            },
+            {
+              name: 'firebase-auth',
+              test: /node_modules[\\/](?:firebase[\\/]auth|@firebase[\\/]auth)(?:[\\/]|$)/,
+              priority: 30,
+              minSize: 12000
+            },
+            {
+              name: 'firebase-vendor',
+              test: /node_modules[\\/](?:firebase|@firebase)[\\/]/,
+              priority: 10,
+              minSize: 12000,
+              maxSize: 220000
+            }
+          ]
+        }
+      }
+    }
   }
 });
