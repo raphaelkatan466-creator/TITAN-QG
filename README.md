@@ -21,7 +21,7 @@ Les XP et gemmes sont des éléments ludiques calculés par le navigateur. Ils n
 
 - Node.js 24.12 ou plus récent.
 - Un projet Firebase, par défaut titan-qg.
-- Firebase Authentication, Cloud Firestore et Firebase Hosting si tu souhaites utiliser la synchronisation cloud.
+- Firebase Authentication et Cloud Firestore si tu souhaites utiliser la synchronisation cloud.
 
 ## Installer et lancer
 
@@ -42,7 +42,39 @@ Vite affiche une adresse locale à ouvrir dans le navigateur.
    npm run build
    npm run preview
 
-La vérification npm run check contrôle la présence des identifiants HTML utilisés par le JavaScript, l'unicité des identifiants, les onglets et le branchement des formulaires. La compilation Vite vérifie ensuite les imports et produit le dossier dist/.
+La vérification npm run check contrôle les identifiants HTML, les formulaires, la navigation, la copie Search Console, le fichier robots.txt et le chemin GitHub Pages. La compilation Vite produit le dossier dist/ avec les fichiers statiques publiables.
+
+## Déploiement GitHub Pages
+
+Le site est servi à l'adresse :
+
+   https://raphaelkatan466-creator.github.io/TITAN-QG/
+
+Le fichier vite.config.js définit base: '/TITAN-QG/' pour que les fichiers JavaScript, CSS et favicon soient chargés depuis le bon sous-chemin.
+
+Le workflow .github/workflows/pages.yml construit dist/ et publie le résultat sur GitHub Pages à chaque mise à jour de main. Dans GitHub, ouvre Settings > Pages et sélectionne GitHub Actions comme source de publication. Le workflow de contrôle .github/workflows/ci.yml vérifie séparément le code et la compilation.
+
+## Sitemap et Google Search Console
+
+Le script scripts/generate-seo.mjs génère automatiquement, pendant npm run build :
+
+- dist/sitemap.xml, au format XML attendu par les moteurs de recherche ;
+- dist/robots.txt, qui autorise l'exploration et indique l'URL du sitemap ;
+- une balise canonical, og:url et les données structurées WebSite dans le HTML compilé.
+
+Le sitemap du site est :
+
+   https://raphaelkatan466-creator.github.io/TITAN-QG/sitemap.xml
+
+Le fichier robots.txt du projet est :
+
+   https://raphaelkatan466-creator.github.io/TITAN-QG/robots.txt
+
+Attention : GitHub Pages héberge ce projet dans un sous-chemin. Le fichier robots.txt standard d'un hôte se trouve à la racine du domaine (https://raphaelkatan466-creator.github.io/robots.txt) et ne peut pas être remplacé depuis ce seul dépôt de projet. Le robots.txt du projet est tout de même généré avec le sitemap ; pour une politique robots au niveau du domaine, il faut un dépôt Pages utilisateur séparé nommé raphaelkatan466-creator.github.io.
+
+Dans Google Search Console, choisis la propriété correspondant à l'URL du site et soumets l'adresse complète du sitemap ci-dessus dans le rapport « Sitemaps ». Il faut soumettre l'URL du fichier XML, pas un HTML. L'envoi du sitemap facilite la découverte, mais ne garantit ni indexation immédiate ni position particulière.
+
+Le fichier Google Search Console googleb4eb5c2ae843f23f.html est conservé à la racine du dépôt et dans public/ afin d'être inclus dans le dossier publié.
 
 ## Firebase
 
@@ -58,35 +90,11 @@ La configuration Web Firebase ne remplace jamais les règles de sécurité. Dép
 
    firebase deploy --only firestore:rules
 
-Pour publier sur Firebase Hosting :
-
-   npm run build
-   firebase deploy --only hosting
-
 Le projet par défaut est titan-qg. Vérifie le projet cible avant le déploiement. Aucun compte de service, mot de passe ou clé privée ne doit être ajouté au dépôt.
-
-## Référencement Google
-
-Le site fournit des titres et descriptions en français, les balises Open Graph, des données structurées WebSite, un fichier robots.txt et un sitemap.xml généré lors de la compilation. Le fichier Google Search Console googleb4eb5c2ae843f23f.html est conservé à la racine du dépôt et recopié dans public/ afin d'être inclus dans dist/ après compilation.
-
-Pour générer un sitemap avec l'URL correcte, configure VITE_SITE_URL avec l'adresse publique réelle du site, par exemple dans l'environnement de compilation :
-
-   VITE_SITE_URL=https://ton-vrai-domaine.example npm run build
-
-Ne conserve pas cet exemple : remplace-le par l'adresse exacte déjà validée dans Google Search Console. Le générateur n'inscrit pas d'adresse supposée. Sans VITE_SITE_URL, il autorise l'exploration mais affiche un avertissement et ne fabrique pas de sitemap avec un faux domaine. Le titre, la description et le contenu public descriptif restent présents dans le HTML initial pour être accessibles sans attendre l'exécution de l'application.
-
-Après publication :
-1. Ouvre l'outil d'inspection d'URL de Google Search Console.
-2. Teste l'URL publique de la page d'accueil.
-3. Vérifie que le test en direct indique que l'exploration et l'indexation sont autorisées.
-4. Envoie /sitemap.xml dans le rapport Sitemaps.
-5. Demande une nouvelle exploration de la page d'accueil.
-
-Un sitemap ou une demande d'indexation aide Google à découvrir la page, mais ne garantit ni une indexation immédiate ni une position particulière. L'accès public et la qualité du contenu restent indispensables.
 
 ## Offre gratuite Firebase
 
-La structure évite Cloud Functions et Cloud Storage. Firestore et Hosting proposent des quotas sans frais dans le forfait Spark, sous réserve des limites et conditions Firebase en vigueur. En cas de dépassement d'un quota Spark, le service concerné peut être suspendu jusqu'à la période suivante. N'associe pas de compte de facturation si tu souhaites rester exclusivement sur le gratuit.
+La structure évite Cloud Functions et Cloud Storage. Firestore propose des quotas sans frais dans le forfait Spark, sous réserve des limites et conditions Firebase en vigueur. En cas de dépassement d'un quota Spark, le service concerné peut être suspendu jusqu'à la période suivante. N'associe pas de compte de facturation si tu souhaites rester exclusivement sur le gratuit.
 
 ## Sécurité et limites
 
@@ -98,7 +106,3 @@ La structure évite Cloud Functions et Cloud Storage. Firestore et Hosting propo
 - Les XP, gemmes et séries restent des données ludiques modifiables par le propriétaire ; elles ne sont pas anti-triche.
 - Les profils et séances ne doivent pas contenir d'informations sensibles.
 - Pour une ouverture publique plus large, prévoir App Check et une modération communautaire adaptée.
-
-## Intégration continue
-
-Le workflow GitHub Actions exécute la vérification des identifiants HTML et la compilation Vite à chaque push ou pull request vers main. Il valide le build, mais ne publie pas automatiquement le site. L'hébergement et l'URL publique doivent être configurés séparément.

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // GitHub Pages project sites are hosted below /<repository-name>/.
+  base: '/TITAN-QG/',
   server: {
     host: '0.0.0.0',
     port: 5173

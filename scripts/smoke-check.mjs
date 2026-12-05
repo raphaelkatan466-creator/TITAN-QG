@@ -45,6 +45,14 @@ if (searchConsoleRoot.trim() !== searchConsolePublic.trim()) {
 if (!publicRobots.includes('User-agent: *') || !publicRobots.includes('Allow: /')) {
   failures.push('public/robots.txt must allow search-engine crawling');
 }
+if (!publicRobots.includes('https://raphaelkatan466-creator.github.io/TITAN-QG/sitemap.xml')) {
+  failures.push('public/robots.txt is missing the absolute sitemap URL');
+}
+
+const viteConfig = await readFile('vite.config.js', 'utf8');
+if (!viteConfig.includes("base: '/TITAN-QG/'")) {
+  failures.push('Vite base path must match the GitHub Pages project URL');
+}
 
 if (failures.length) {
   console.error('TITAN QG smoke checks failed:');

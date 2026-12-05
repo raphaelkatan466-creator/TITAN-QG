@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# The build script adds a Sitemap line when VITE_SITE_URL is configured.
+Sitemap: https://raphaelkatan466-creator.github.io/TITAN-QG/sitemap.xml
