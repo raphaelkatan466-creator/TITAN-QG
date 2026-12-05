@@ -4,6 +4,8 @@ export const DEFAULT_PROFILE = {
   theme: 'default',
   xp: 0,
   gems: 0,
+  coins: 300,
+  ownedThemes: ['default'],
   streak: 0,
   lastActiveDate: '',
   completedQuests: [],
