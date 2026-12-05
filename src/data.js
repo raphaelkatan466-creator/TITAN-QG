@@ -6,7 +6,11 @@ export const DEFAULT_PROFILE = {
   gems: 0,
   streak: 0,
   lastActiveDate: '',
-  completedQuests: []
+  completedQuests: [],
+  onboardingCompleted: false,
+  experienceLevel: '',
+  trainingInterests: [],
+  equipmentPreferences: []
 };
 
 export const DAILY_QUESTS = [
