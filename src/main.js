@@ -24,7 +24,6 @@ import {
 } from 'firebase/firestore';
 import { auth, db, firebaseReady } from './firebase.js';
 import { DEFAULT_PROFILE, DAILY_QUESTS, EXERCISES } from './data.js';
-import './styles.css';
 
 const $ = (id) => document.getElementById(id);
 const state = {
