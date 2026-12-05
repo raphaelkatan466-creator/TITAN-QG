@@ -1,0 +1,47 @@
+import { readFile } from 'node:fs/promises';
+
+const [html, main, css] = await Promise.all([
+  readFile('index.html', 'utf8'),
+  readFile('src/main.js', 'utf8'),
+  readFile('src/styles.css', 'utf8')
+]);
+
+const failures = [];
+const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), (match) => match[1]);
+const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+if (duplicateIds.length) failures.push('Duplicate HTML ids: ' + [...new Set(duplicateIds)].join(', '));
+
+const usedIds = [...new Set(Array.from(main.matchAll(/\$\('([^']+)'\)/g), (match) => match[1]))];
+const missingIds = usedIds.filter((id) => !ids.includes(id));
+if (missingIds.length) failures.push('JavaScript references missing HTML ids: ' + missingIds.join(', '));
+
+const tabNames = Array.from(html.matchAll(/data-tab="([^"]+)"/g), (match) => match[1]);
+const panelNames = Array.from(html.matchAll(/\bid="panel-([^"]+)"/g), (match) => match[1]);
+const missingPanels = tabNames.filter((name) => !panelNames.includes(name));
+if (missingPanels.length) failures.push('Navigation tabs without a panel: ' + missingPanels.join(', '));
+
+for (const formId of ['authForm', 'workoutForm', 'postForm']) {
+  if (!html.includes('id="' + formId + '"')) failures.push('Missing form ' + formId + ' in index.html');
+  if (!main.includes("$('" + formId + "').addEventListener('submit'")) failures.push('Missing submit handler for ' + formId);
+}
+
+for (const buttonId of ['loginTab', 'registerTab', 'resetPassword', 'googleSignIn', 'demoButton', 'signOutButton']) {
+  if (!main.includes("$('" + buttonId + "').addEventListener")) failures.push('Missing click handler for ' + buttonId);
+}
+
+if (!html.includes('name="description"') || !html.includes('name="robots"')) {
+  failures.push('Missing core SEO description or robots metadata');
+}
+if (!css.includes('@media (prefers-reduced-motion: reduce)')) {
+  failures.push('Missing reduced-motion accessibility styles');
+}
+if (!html.includes('/src/main.js')) failures.push('Main JavaScript module is not loaded by index.html');
+
+if (failures.length) {
+  console.error('TITAN QG smoke checks failed:');
+  for (const failure of failures) console.error(' - ' + failure);
+  process.exit(1);
+}
+
+console.log('TITAN QG smoke checks passed: ' + ids.length + ' HTML ids, ' +
+  usedIds.length + ' JavaScript selectors, ' + tabNames.length + ' navigation tabs, 3 forms.');
