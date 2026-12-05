@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if owns(uid);
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'avatar', 'theme', 'xp', 'gems',
+          'streak', 'lastActiveDate', 'completedQuests',
+          'createdAt', 'updatedAt'
+        ])
+        && (!('displayName' in request.resource.data)
+          || (request.resource.data.displayName is string
+            && request.resource.data.displayName.size() <= 24))
+        && (!('avatar' in request.resource.data)
+          || (request.resource.data.avatar is string
+            && request.resource.data.avatar.size() <= 32))
+        && (!('theme' in request.resource.data)
+          || (request.resource.data.theme is string
+            && request.resource.data.theme.size() <= 32))
+        && (!('xp' in request.resource.data)
+          || (request.resource.data.xp is int
+            && request.resource.data.xp >= 0
+            && request.resource.data.xp <= 1000000))
+        && (!('gems' in request.resource.data)
+          || (request.resource.data.gems is int
+            && request.resource.data.gems >= 0
+            && request.resource.data.gems <= 1000000))
+        && (!('streak' in request.resource.data)
+          || (request.resource.data.streak is int
+            && request.resource.data.streak >= 0
+            && request.resource.data.streak <= 10000))
+        && (!('completedQuests' in request.resource.data)
+          || (request.resource.data.completedQuests is list
+            && request.resource.data.completedQuests.size() <= 1000));
+      allow delete: if false;
+
+      match /workouts/{workoutId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly([
+            'title', 'durationMinutes', 'note', 'createdAt'
+          ])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 60
+          && request.resource.data.durationMinutes is int
+          && request.resource.data.durationMinutes >= 1
+          && request.resource.data.durationMinutes <= 300
+          && request.resource.data.note is string
+          && request.resource.data.note.size() <= 240
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if owns(uid);
+      }
+    }
+
+    match /communityPosts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'authorId', 'authorName', 'content', 'createdAt'
+        ])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() >= 1
+        && request.resource.data.authorName.size() <= 24
+        && request.resource.data.content is string
+        && request.resource.data.content.size() >= 1
+        && request.resource.data.content.size() <= 400
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if signedIn()
+        && resource.data.authorId == request.auth.uid;
+    }
+  }
+}
