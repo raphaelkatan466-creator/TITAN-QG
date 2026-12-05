@@ -35,7 +35,8 @@ const state = {
   workouts: [],
   posts: [],
   stopWorkouts: null,
-  stopPosts: null
+  stopPosts: null,
+  authFlowBusy: false
 };
 const LOCAL_KEY = 'titan-qg-local-v2';
 
@@ -98,7 +99,7 @@ function configureSEO() {
     const ogUrl = $('ogUrl');
     if (ogUrl) ogUrl.content = canonical.toString();
 
-    const existing = $('structuredWebsiteData');
+    const existing = document.getElementById('structuredWebsiteData');
     if (existing) existing.remove();
     const schema = document.createElement('script');
     schema.id = 'structuredWebsiteData';
@@ -389,6 +390,7 @@ async function handleAuth(event) {
   const displayName = $('displayName').value.trim();
   const button = $('authSubmit');
   button.disabled = true;
+  state.authFlowBusy = true;
   try {
     if (state.mode === 'register') {
       if (displayName.length < 2) throw new Error('Choisis un pseudo de 2 caractères minimum.');
@@ -420,7 +422,9 @@ async function handleAuth(event) {
   } catch (error) {
     showAuthMessage(friendlyAuthError(error), true);
   } finally {
+    state.authFlowBusy = false;
     button.disabled = false;
+    if (auth) handleAuthState(auth.currentUser);
   }
 }
 
@@ -568,6 +572,7 @@ async function handlePostSubmit(event) {
 }
 
 function handleAuthState(user) {
+  if (state.authFlowBusy) return;
   if (!user) {
     stopListeners();
     state.user = null;
