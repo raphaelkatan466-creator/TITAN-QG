@@ -10,7 +10,14 @@
   <meta name="googlebot" content="index,follow">
   <title>TITAN QG — Training space & journal sportif</title>
   <link rel="canonical" id="canonicalUrl">
+  <link rel="icon" type="image/png" sizes="48x48" href="%BASE_URL%favicon-48.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TITAN QG">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,6 +41,9 @@
     </a>
     <div class="topbar-right">
       <span id="connectionStatus" class="connection-status">Initialisation…</span>
+      <button id="installAppButton" class="button button-outline install-app-button" type="button" aria-label="Installer TITAN QG sur cet appareil">
+        <span aria-hidden="true">↓</span> Installer
+      </button>
       <button id="signOutButton" class="button button-quiet" type="button" hidden>Quitter le QG</button>
     </div>
   </header>

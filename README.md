@@ -2,6 +2,18 @@
 
 TITAN QG est une application web responsive de journal d'entraînement, d'idées de routines adaptables, de petits objectifs et d'échanges communautaires.
 
+## Installer TITAN QG comme une application
+
+Le site est préparé comme une Progressive Web App (PWA). Sur un navigateur compatible, le bouton **Installer** permet d'ajouter TITAN QG à l'écran d'accueil ou au menu des applications, avec son icône et une fenêtre autonome.
+
+- **Android / Chrome** : ouvre le site puis choisis **Installer** (ou le menu du navigateur > Installer l'application).
+- **iPhone / iPad** : ouvre le site dans Safari, touche **Partager**, puis **Sur l'écran d'accueil**.
+- **Ordinateur** : utilise le bouton **Installer** ou l'option d'installation du navigateur si elle est proposée.
+
+Une partie de l'interface peut être mise en cache pour une ouverture ultérieure hors connexion. Les connexions Google, la synchronisation Firebase et les données cloud nécessitent toujours Internet ; le mode invité conserve ses données localement sur l'appareil.
+
+Les icônes PNG pour Google Search, Android et iOS sont générées depuis le dessin existant de `public/favicon.svg` pendant `npm run build`, afin de garder une identité visuelle identique entre les plateformes.
+
 ## Fonctionnalités
 
 - Connexion et création de compte par e-mail/mot de passe.

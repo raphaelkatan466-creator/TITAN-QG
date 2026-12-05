@@ -52,6 +52,12 @@ jobs:
           test -s dist/index.html
           test -s dist/sitemap.xml
           test -s dist/robots.txt
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -s dist/favicon-48.png
+          test -s dist/apple-touch-icon.png
+          test -s dist/icon-192.png
+          test -s dist/icon-512.png
           test -s dist/googleb4eb5c2ae843f23f.html
           grep -Fq '<loc>https://raphaelkatan466-creator.github.io/TITAN-QG/</loc>' dist/sitemap.xml
           grep -Fq 'Sitemap: https://raphaelkatan466-creator.github.io/TITAN-QG/sitemap.xml' dist/robots.txt

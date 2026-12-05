@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-const [html, main, css, searchConsoleRoot, searchConsolePublic, publicRobots, firebaseConfigText, envExample, firestoreRules] = await Promise.all([
+const [html, main, css, searchConsoleRoot, searchConsolePublic, publicRobots, firebaseConfigText, envExample, firestoreRules, pwaManifestText, serviceWorker, iconGenerator] = await Promise.all([
   readFile('index.html', 'utf8'),
   readFile('src/main.js', 'utf8'),
   readFile('src/styles.css', 'utf8'),
@@ -9,10 +9,53 @@ const [html, main, css, searchConsoleRoot, searchConsolePublic, publicRobots, fi
   readFile('public/robots.txt', 'utf8'),
   readFile('.firebaserc', 'utf8'),
   readFile('.env.example', 'utf8'),
-  readFile('firestore.rules', 'utf8')
+  readFile('firestore.rules', 'utf8'),
+  readFile('public/manifest.webmanifest', 'utf8'),
+  readFile('public/sw.js', 'utf8'),
+  readFile('scripts/generate-icons.mjs', 'utf8')
 ]);
 
 const failures = [];
+let pwaManifest;
+try {
+  pwaManifest = JSON.parse(pwaManifestText);
+} catch {
+  failures.push('public/manifest.webmanifest must contain valid JSON.');
+}
+if (pwaManifest?.name !== 'TITAN QG — Training space' ||
+    pwaManifest?.short_name !== 'TITAN QG' ||
+    pwaManifest?.start_url !== '/TITAN-QG/' ||
+    pwaManifest?.scope !== '/TITAN-QG/' ||
+    pwaManifest?.display !== 'standalone') {
+  failures.push('PWA manifest must use the TITAN QG name, standalone display and GitHub Pages scope.');
+}
+for (const size of ['192x192', '512x512']) {
+  if (!pwaManifest?.icons?.some((icon) => icon.sizes === size && icon.type === 'image/png')) {
+    failures.push('PWA manifest is missing a PNG icon sized ' + size + '.');
+  }
+}
+if (!pwaManifest?.icons?.some((icon) => icon.purpose === 'maskable')) {
+  failures.push('PWA manifest must include a maskable launcher icon.');
+}
+if (!html.includes('rel="manifest"') || !html.includes('apple-touch-icon') ||
+    !html.includes('favicon-48.png') || !html.includes('id="installAppButton"')) {
+  failures.push('HTML must link the PWA manifest and all platform icon types and expose the install action.');
+}
+if (!main.includes('function setupPWA') ||
+    !main.includes("navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js'") ||
+    !main.includes("beforeinstallprompt") ||
+    !main.includes('Sur l’écran d’accueil')) {
+  failures.push('PWA registration and platform-aware installation instructions are required.');
+}
+if (!css.includes('.install-app-button')) {
+  failures.push('The PWA installation action must have dedicated responsive styles.');
+}
+if (!serviceWorker.includes("request.mode === 'navigate'") ||
+    !serviceWorker.includes("request.destination") ||
+    !iconGenerator.includes('favicon-48.png') ||
+    !iconGenerator.includes('icon-512-maskable.png')) {
+  failures.push('Offline app-shell caching or generated icon sizes are missing.');
+}
 const expectedFirebaseProject = 'titan-qg-881d8';
 let firebaseConfig;
 try {

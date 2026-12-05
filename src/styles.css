@@ -691,3 +691,27 @@ em { color: var(--copper-light); font-style: normal; }
   .motion-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
   .button-google::before { display: none !important; }
 }
+
+
+/* Installable TITAN QG app */
+.install-app-button {
+  min-height: 36px;
+  padding: 8px 11px;
+  border-color: rgba(228,167,123,.32);
+  color: var(--copper-light);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.install-app-button > span {
+  color: var(--copper-light);
+  font-size: 15px;
+  line-height: 1;
+}
+.install-app-button:hover {
+  border-color: rgba(228,167,123,.7);
+  box-shadow: 0 7px 22px rgba(199,123,77,.12);
+}
+@media (max-width: 580px) {
+  .install-app-button { min-height: 33px; padding: 7px 8px; gap: 5px; font-size: 9px; }
+  .install-app-button > span { font-size: 13px; }
+}
