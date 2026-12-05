@@ -76,7 +76,8 @@ service cloud.firestore {
         && request.resource.data.content.size() >= 1
         && request.resource.data.content.size() <= 400
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if signedIn()
+      allow update: if false;
+      allow delete: if signedIn()
         && resource.data.authorId == request.auth.uid;
     }
   }
