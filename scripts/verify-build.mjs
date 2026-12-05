@@ -13,6 +13,21 @@ function localPath(url) {
   return join('dist', url.slice(base.length));
 }
 
+const appLinks = tags(/<link[^>]*>/gi)
+  .filter((tag) => ['icon', 'apple-touch-icon', 'manifest'].includes(attr(tag, 'rel')))
+  .map((tag) => attr(tag, 'href'))
+  .filter(Boolean);
+const manifestLink = appLinks.find((url) => url.endsWith('/manifest.webmanifest'));
+const pngFaviconLink = appLinks.find((url) => url.endsWith('/favicon-48.png'));
+const appleIconLink = appLinks.find((url) => url.endsWith('/apple-touch-icon.png'));
+if (!manifestLink || !pngFaviconLink || !appleIconLink) {
+  throw new Error('Compiled HTML is missing the PWA manifest or platform icon links.');
+}
+for (const url of appLinks) {
+  const path = localPath(url);
+  const info = await stat(path);
+  if (!info.isFile() || info.size === 0) throw new Error('Missing app icon or manifest asset: ' + path);
+}
 if (!css.length) throw new Error('No compiled stylesheet link found in dist/index.html');
 if (!js.length) throw new Error('No compiled JavaScript module found in dist/index.html');
 for (const url of [...css, ...js]) {
