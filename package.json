@@ -3,11 +3,13 @@
   "private": true,
   "version": "2.1.1",
   "type": "module",
-  "engines": { "node": ">=24.12.0" },
+  "engines": {
+    "node": ">=24.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "check": "node scripts/smoke-check.mjs",
-    "build": "vite build && node scripts/generate-seo.mjs",
+    "build": "vite build && node scripts/generate-icons.mjs && node scripts/generate-seo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
