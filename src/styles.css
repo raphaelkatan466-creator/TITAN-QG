@@ -159,7 +159,6 @@ em { color: var(--copper-light); font-style: normal; }
 .auth-helpers { display: grid; gap: 11px; margin-top: 13px; }
 .text-button { justify-self: start; color: var(--copper-light); border: 0; background: none; padding: 4px 0; font-size: 11px; }
 .text-button:hover { text-decoration: underline; }
-.google-g { display: inline-grid; place-items: center; width: 19px; height: 19px; color: white; background: #4285f4; border-radius: 50%; font-weight: 700; }
 .form-message { min-height: 17px; margin: 12px 0 0; font-size: 11px; line-height: 1.5; }
 .form-message.error { color: var(--danger); }
 .form-message.success { color: var(--good); }
