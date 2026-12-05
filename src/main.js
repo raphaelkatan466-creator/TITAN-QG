@@ -1010,6 +1010,69 @@ document.querySelectorAll('[data-open-tab]').forEach((button) => {
   button.addEventListener('click', () => switchTab(button.dataset.openTab));
 });
 
+function setupPWA() {
+  const installButton = $('installAppButton');
+  if (!installButton) return;
+
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches ||
+    navigator.standalone === true;
+  if (isStandalone) {
+    installButton.hidden = true;
+  }
+
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    installButton.hidden = true;
+    toast('TITAN QG est installé sur cet appareil.');
+  });
+
+  installButton.addEventListener('click', async () => {
+    if (installPrompt) {
+      const promptEvent = installPrompt;
+      installPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+        if (result?.outcome === 'accepted') {
+          installButton.hidden = true;
+          toast('Installation de TITAN QG confirmée.');
+        } else {
+          toast('Tu pourras installer TITAN QG plus tard depuis le navigateur.');
+        }
+      } catch (error) {
+        console.info('[TITAN QG] Install prompt unavailable:', error);
+        toast('Ouvre le menu du navigateur et choisis « Installer TITAN QG » si cette option est proposée.');
+      }
+      return;
+    }
+
+    const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isAppleMobile) {
+      toast('Dans Safari, appuie sur Partager puis « Sur l’écran d’accueil ».');
+    } else {
+      toast('Ouvre le menu du navigateur (⋮ ou Partager), puis choisis « Installer TITAN QG » ou « Ajouter à l’écran d’accueil ».');
+    }
+  });
+
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+    navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', {
+      scope: import.meta.env.BASE_URL
+    }).then(() => {
+      console.info('[TITAN QG] Offline app shell is ready.');
+    }).catch((error) => {
+      console.info('[TITAN QG] Service worker registration unavailable:', error);
+    });
+  }
+}
+
 function initScrollReveals() {
   const targets = document.querySelectorAll('[data-reveal]');
   const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1030,6 +1093,7 @@ function initScrollReveals() {
 }
 
 configureSEO();
+setupPWA();
 initScrollReveals();
 try {
   const savedFavorites = JSON.parse(localStorage.getItem('titan-qg-favorites-v1') || '[]');
