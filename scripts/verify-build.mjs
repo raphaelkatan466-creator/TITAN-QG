@@ -8,7 +8,7 @@ const js = [...html.matchAll(/<script\\b[^>]*type=["']module["'][^>]*src=["']([^
 
 function localPath(url) {
   if (!url.startsWith(base)) throw new Error('Asset is not prefixed with ' + base + ': ' + url);
-  return join('dist', url.slice(1));
+  return join('dist', url.slice(base.length));
 }
 
 if (!css.length) throw new Error('No compiled stylesheet link found in dist/index.html');
