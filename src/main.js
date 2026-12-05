@@ -632,7 +632,7 @@ function friendlyAuthError(error) {
   };
   if (messages[error?.code]) return messages[error.code];
   const code = error?.code || 'code inconnu';
-  return 'La connexion Google a échoué. Code technique : ' + code + '. Essaie avec un navigateur récent ; ce code permettra d’identifier précisément le réglage à corriger.';
+  return 'La connexion a échoué. Code technique : ' + code + '. Essaie avec un navigateur récent ; ce code permettra d’identifier précisément le réglage à corriger.';
 }
 
 async function handleAuth(event) {
