@@ -1,14 +1,13 @@
 {
   "name": "titan-qg",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
-  "engines": {
-    "node": ">=22.12.0"
-  },
+  "engines": { "node": ">=22.12.0" },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "check": "node scripts/smoke-check.mjs",
+    "build": "vite build && node scripts/generate-seo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
