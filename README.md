@@ -106,3 +106,15 @@ La structure évite Cloud Functions et Cloud Storage. Firestore propose des quot
 - Les XP, gemmes et séries restent des données ludiques modifiables par le propriétaire ; elles ne sont pas anti-triche.
 - Les profils et séances ne doivent pas contenir d'informations sensibles.
 - Pour une ouverture publique plus large, prévoir App Check et une modération communautaire adaptée.
+
+## Refonte visuelle TITAN QG
+
+L'interface adopte une direction artistique « salle premium » : graphite, acier, cuivre et photographie de salle de sport. Les vues principales sont l'aperçu, la bibliothèque de mouvements, le journal avec calendrier, la communauté et le profil.
+
+La bibliothèque pédagogique est fournie dans `src/data.js`. Les fiches décrivent le matériel, les étapes de découverte, les points de vigilance, les repères de sécurité et des variantes simples. Elles ne constituent pas un programme d'entraînement individualisé.
+
+Les favoris sont conservés localement dans le navigateur. Les entrées du journal restent compatibles avec le schéma Firestore existant : titre, durée, note et date. Les mouvements sélectionnés sont consignés dans la note pour ne pas modifier les règles Firestore actuelles.
+
+### Crédit photo
+
+La photo principale de la page d'accueil est « Modern gym with treadmills and exercise equipment » de Palak Pitroda, publiée sur Unsplash et disponible sous la licence Unsplash : https://unsplash.com/photos/modern-gym-with-treadmills-and-exercise-equipment-M60S0E3XuM8
