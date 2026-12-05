@@ -159,7 +159,6 @@ em { color: var(--copper-light); font-style: normal; }
 .auth-helpers { display: grid; gap: 11px; margin-top: 13px; }
 .text-button { justify-self: start; color: var(--copper-light); border: 0; background: none; padding: 4px 0; font-size: 11px; }
 .text-button:hover { text-decoration: underline; }
-.google-g { display: inline-grid; place-items: center; width: 19px; height: 19px; color: white; background: #4285f4; border-radius: 50%; font-weight: 700; }
 .form-message { min-height: 17px; margin: 12px 0 0; font-size: 11px; line-height: 1.5; }
 .form-message.error { color: var(--danger); }
 .form-message.success { color: var(--good); }
@@ -557,4 +556,138 @@ em { color: var(--copper-light); font-style: normal; }
   .onboarding-actions { align-items: stretch; }
   .onboarding-actions .button { width: 100%; }
   .preference-summary { align-items: flex-start; flex-direction: column; }
+}
+
+
+/* TITAN QG — premium micro-interactions and accessible motion */
+.auth-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(228,167,123,.2);
+  box-shadow: 0 28px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.auth-panel::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -150px;
+  right: -135px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(199,123,77,.18), rgba(199,123,77,.045) 42%, transparent 70%);
+  animation: authAuraFloat 18s ease-in-out infinite;
+}
+.auth-panel > * { position: relative; z-index: 1; }
+@keyframes authAuraFloat {
+  0%, 100% { transform: translate3d(0,0,0) scale(1); opacity: .8; }
+  50% { transform: translate3d(-18px,18px,0) scale(1.06); opacity: 1; }
+}
+.button-google {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 15px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid rgba(224,214,194,.2);
+  border-radius: 10px;
+  color: var(--text);
+  background: linear-gradient(125deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 58%, rgba(199,123,77,.06));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 9px 24px rgba(0,0,0,.12);
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.button-google::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -50%;
+  left: -70%;
+  width: 42%;
+  height: 200%;
+  transform: skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+  transition: left .65s cubic-bezier(.2,.8,.2,1);
+}
+.button-google:hover {
+  transform: translateY(-2px);
+  border-color: rgba(228,167,123,.62);
+  background: linear-gradient(125deg, rgba(255,255,255,.10), rgba(255,255,255,.025) 58%, rgba(199,123,77,.10));
+  box-shadow: 0 13px 30px rgba(0,0,0,.22), 0 0 0 1px rgba(199,123,77,.07);
+}
+.button-google:hover::before { left: 135%; }
+.button-google:active { transform: translateY(0) scale(.99); }
+.button-google:disabled { transform: none; }
+.google-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+.google-mark svg { display: block; width: 23px; height: 23px; }
+.google-copy { display: grid; min-width: 0; gap: 4px; }
+.google-copy strong { color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+.google-copy small { color: var(--muted); font-size: 9px; font-weight: 500; line-height: 1.35; }
+.google-arrow { justify-self: end; color: var(--copper-light); font-size: 19px; transition: transform .22s ease; }
+.button-google:hover .google-arrow { transform: translate(2px,-2px); }
+.button-google.is-loading { cursor: progress; opacity: .78; }
+.button-google.is-loading .google-arrow { animation: googleArrowSpin 1s linear infinite; }
+@keyframes googleArrowSpin { to { transform: rotate(360deg); } }
+
+.stat-card, .exercise-card, .quest-item, .quick-link, .feature-card, .level-card, .panel:not(.auth-panel) {
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), border-color .24s ease, box-shadow .24s ease;
+}
+.stat-card:hover, .exercise-card:hover, .quest-item:hover, .quick-link:hover, .feature-card:hover, .level-card:hover, .panel:not(.auth-panel):hover {
+  transform: translateY(-3px);
+  border-color: rgba(199,123,77,.35);
+  box-shadow: 0 14px 34px rgba(0,0,0,.18);
+}
+.brand-mark { transition: transform .28s ease, box-shadow .28s ease; }
+.brand:hover .brand-mark { transform: rotate(-5deg) scale(1.04); box-shadow: 0 11px 28px rgba(199,123,77,.28); }
+.nav-tab { position: relative; }
+.nav-tab::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  bottom: 5px;
+  left: 15px;
+  height: 2px;
+  border-radius: 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: currentColor;
+  transition: transform .22s ease;
+}
+.nav-tab:hover::after, .nav-tab.active::after { transform: scaleX(1); }
+.button:focus-visible, .nav-tab:focus-visible, .auth-tab:focus-visible {
+  outline: 2px solid var(--copper-light);
+  outline-offset: 3px;
+}
+.motion-ready [data-reveal] {
+  animation: none;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1);
+  will-change: opacity, transform;
+}
+.motion-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+@media (max-width: 580px) {
+  .button-google { min-height: 62px; grid-template-columns: 38px minmax(0,1fr) 18px; gap: 9px; padding: 9px 11px; }
+  .google-mark { width: 36px; height: 36px; }
+  .google-copy strong { font-size: 11px; }
+  .google-copy small { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel::before { animation: none !important; }
+  .motion-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .button-google::before { display: none !important; }
 }

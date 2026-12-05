@@ -1,15 +1,46 @@
 import { readFile } from 'node:fs/promises';
 
-const [html, main, css, searchConsoleRoot, searchConsolePublic, publicRobots] = await Promise.all([
+const [html, main, css, searchConsoleRoot, searchConsolePublic, publicRobots, firebaseConfigText, envExample, firestoreRules] = await Promise.all([
   readFile('index.html', 'utf8'),
   readFile('src/main.js', 'utf8'),
   readFile('src/styles.css', 'utf8'),
   readFile('googleb4eb5c2ae843f23f.html', 'utf8'),
   readFile('public/googleb4eb5c2ae843f23f.html', 'utf8'),
-  readFile('public/robots.txt', 'utf8')
+  readFile('public/robots.txt', 'utf8'),
+  readFile('.firebaserc', 'utf8'),
+  readFile('.env.example', 'utf8'),
+  readFile('firestore.rules', 'utf8')
 ]);
 
 const failures = [];
+const expectedFirebaseProject = 'titan-qg-881d8';
+let firebaseConfig;
+try {
+  firebaseConfig = JSON.parse(firebaseConfigText);
+} catch {
+  failures.push('.firebaserc must contain valid JSON.');
+}
+if (firebaseConfig?.projects?.default !== expectedFirebaseProject) {
+  failures.push('.firebaserc must target the active TITAN QG Firebase project.');
+}
+if (!envExample.includes('VITE_FIREBASE_PROJECT_ID=' + expectedFirebaseProject)) {
+  failures.push('.env.example must document the active Firebase project ID.');
+}
+if (!firestoreRules.includes('allow update: if owns(uid)') ||
+    !firestoreRules.includes('request.resource.data.createdAt == resource.data.createdAt')) {
+  failures.push('Workout updates must preserve validated fields and the original creation timestamp.');
+}
+if (!html.includes('class="button button-google button-wide"') ||
+    !html.includes('google-mark') || !html.includes('google-copy')) {
+  failures.push('Google sign-in must use the branded, accessible button markup.');
+}
+if (!css.includes('.button-google:hover') || !css.includes('motion-ready [data-reveal]')) {
+  failures.push('Premium Google-button styling and scroll-reveal styles are required.');
+}
+if (!main.includes('function initScrollReveals') || !main.includes('auth/web-storage-unsupported') ||
+    !main.includes('Code technique :')) {
+  failures.push('Scroll reveals and actionable Firebase Auth diagnostics are required.');
+}
 const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), (match) => match[1]);
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicateIds.length) failures.push('Duplicate HTML ids: ' + [...new Set(duplicateIds)].join(', '));
@@ -23,7 +54,7 @@ const panelNames = Array.from(html.matchAll(/\bid="panel-([^"]+)"/g), (match) =>
 const missingPanels = tabNames.filter((name) => !panelNames.includes(name));
 if (missingPanels.length) failures.push('Navigation tabs without a panel: ' + missingPanels.join(', '));
 
-for (const formId of ['authForm', 'onboardingForm', 'workoutForm', 'postForm']) {
+for (const formId of ['authForm', 'onboardingForm', 'workoutForm', 'postForm', 'profileForm']) {
   if (!html.includes('id="' + formId + '"')) failures.push('Missing form ' + formId + ' in index.html');
   if (!main.includes("$('" + formId + "').addEventListener('submit'")) failures.push('Missing submit handler for ' + formId);
 }
@@ -91,5 +122,6 @@ if (failures.length) {
   process.exit(1);
 }
 
+const formCount = (html.match(/<form\b/g) || []).length;
 console.log('TITAN QG smoke checks passed: ' + ids.length + ' HTML ids, ' +
-  usedIds.length + ' JavaScript selectors, ' + tabNames.length + ' navigation tabs, 3 forms.');
+  usedIds.length + ' JavaScript selectors, ' + tabNames.length + ' navigation tabs, ' + formCount + ' forms.');
