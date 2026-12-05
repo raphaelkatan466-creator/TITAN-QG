@@ -136,6 +136,7 @@ function setAuthMode(mode) {
   $('confirmPassword').required = registering;
   $('confirmPassword').value = '';
   $('password').minLength = registering ? 8 : 6;
+  $('password').placeholder = registering ? '8 caractères minimum' : 'Ton mot de passe';
   $('authHeading').textContent = registering ? 'Rejoins le QG.' : 'Content de te revoir.';
   $('authSubheading').textContent = registering
     ? 'Crée ton espace personnel en quelques instants.'
@@ -611,19 +612,27 @@ function friendlyAuthError(error) {
   const messages = {
     'auth/email-already-in-use': 'Cette adresse e-mail possède déjà un compte.',
     'auth/invalid-email': 'Cette adresse e-mail n’est pas valide.',
-    'auth/weak-password': 'Le mot de passe doit contenir au moins 6 caractères.',
+    'auth/weak-password': 'Le mot de passe doit contenir au moins 8 caractères.',
     'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
     'auth/user-disabled': 'Ce compte est désactivé.',
     'auth/too-many-requests': 'Trop de tentatives. Réessaie plus tard.',
-    'auth/popup-closed-by-user': 'La fenêtre Google a été fermée.',
-    'auth/popup-blocked': 'La fenêtre Google a été bloquée. Autorise les fenêtres pop-up ou réessaie.',
+    'auth/popup-closed-by-user': 'La fenêtre Google s’est refermée avant la fin de la connexion.',
+    'auth/popup-blocked': 'Le navigateur a bloqué la fenêtre Google. Autorise les fenêtres pop-up ou utilise la redirection.',
+    'auth/cancelled-popup-request': 'Une autre tentative de connexion Google est déjà en cours. Ferme les fenêtres de connexion ouvertes puis réessaie.',
+    'auth/web-storage-unsupported': 'Ce navigateur ne prend pas correctement en charge le stockage de session nécessaire à Google. Essaie un navigateur récent et vérifie que les cookies sont autorisés.',
+    'auth/operation-not-supported-in-this-environment': 'Ce navigateur ou cet environnement ne prend pas en charge cette méthode de connexion. Essaie un navigateur récent.',
     'auth/operation-not-allowed': 'Cette méthode de connexion n’est pas activée dans Firebase Authentication.',
     'auth/unauthorized-domain': 'Le domaine du site n’est pas autorisé dans Firebase Authentication. Ajoute raphaelkatan466-creator.github.io aux domaines autorisés.',
-    'auth/account-exists-with-different-credential': 'Cette adresse est déjà associée à une autre méthode de connexion. Essaie la méthode utilisée lors de la création du compte.',
+    'auth/auth-domain-config-required': 'Le domaine Firebase de l’application est absent. Vérifie VITE_FIREBASE_AUTH_DOMAIN dans les variables GitHub.',
     'auth/invalid-api-key': 'La clé de configuration Firebase est absente ou incorrecte.',
-    'auth/network-request-failed': 'Connexion réseau impossible. Vérifie Internet puis réessaie.'
+    'auth/invalid-oauth-client-id': 'La configuration du client OAuth Google est invalide. Vérifie le fournisseur Google dans Firebase.',
+    'auth/account-exists-with-different-credential': 'Cette adresse est déjà associée à une autre méthode de connexion. Essaie la méthode utilisée lors de la création du compte.',
+    'auth/network-request-failed': 'Connexion réseau impossible. Vérifie Internet puis réessaie.',
+    'auth/internal-error': 'Google n’a pas pu terminer l’autorisation. Le navigateur est peut-être trop ancien ou la configuration OAuth doit être vérifiée.'
   };
-  return messages[error?.code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
+  if (messages[error?.code]) return messages[error.code];
+  const code = error?.code || 'code inconnu';
+  return 'La connexion Google a échoué. Code technique : ' + code + '. Essaie avec un navigateur récent ; ce code permettra d’identifier précisément le réglage à corriger.';
 }
 
 async function handleAuth(event) {
@@ -700,21 +709,42 @@ async function handleGoogleSignIn() {
     showAuthMessage('Configure Firebase pour activer la connexion Google. Le mode invité reste disponible.', true);
     return;
   }
+  const button = $('googleSignIn');
+  if (button.disabled) return;
+  const idleMarkup = button.innerHTML;
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  button.disabled = true;
+  button.classList.add('is-loading');
+  button.setAttribute('aria-busy', 'true');
+  showAuthMessage('Ouverture de la connexion Google…', false);
   try {
     await signInWithPopup(auth, provider);
   } catch (error) {
+    console.warn('[TITAN QG] Google popup sign-in failed:', {
+      code: error?.code || 'unknown',
+      message: error?.message || String(error)
+    });
     if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error?.code)) {
       try {
+        showAuthMessage('La fenêtre de connexion n’est pas disponible. Tentative avec la redirection Google…', false);
         await signInWithRedirect(auth, provider);
         return;
       } catch (redirectError) {
+        console.warn('[TITAN QG] Google redirect sign-in failed:', {
+          code: redirectError?.code || 'unknown',
+          message: redirectError?.message || String(redirectError)
+        });
         showAuthMessage(friendlyAuthError(redirectError), true);
         return;
       }
     }
     showAuthMessage(friendlyAuthError(error), true);
+  } finally {
+    button.disabled = false;
+    button.classList.remove('is-loading');
+    button.removeAttribute('aria-busy');
+    button.innerHTML = idleMarkup;
   }
 }
 
@@ -980,7 +1010,27 @@ document.querySelectorAll('[data-open-tab]').forEach((button) => {
   button.addEventListener('click', () => switchTab(button.dataset.openTab));
 });
 
+function initScrollReveals() {
+  const targets = document.querySelectorAll('[data-reveal]');
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    targets.forEach((element) => element.classList.add('is-visible'));
+    return;
+  }
+  document.documentElement.classList.add('motion-ready');
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        currentObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+  targets.forEach((element) => observer.observe(element));
+}
+
 configureSEO();
+initScrollReveals();
 try {
   const savedFavorites = JSON.parse(localStorage.getItem('titan-qg-favorites-v1') || '[]');
   state.favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites.filter((id) => EXERCISES.some((item) => item.id === id)) : []);
@@ -997,6 +1047,10 @@ if (firebaseReady && auth) {
   $('connectionStatus').textContent = 'Firebase disponible';
   onAuthStateChanged(auth, handleAuthState);
   getRedirectResult(auth).catch((error) => {
+    console.warn('[TITAN QG] Google redirect result failed:', {
+      code: error?.code || 'unknown',
+      message: error?.message || String(error)
+    });
     showAuthMessage(friendlyAuthError(error), true);
   });
 } else {
