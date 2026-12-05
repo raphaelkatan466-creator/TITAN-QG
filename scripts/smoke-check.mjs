@@ -1,9 +1,12 @@
 import { readFile } from 'node:fs/promises';
 
-const [html, main, css] = await Promise.all([
+const [html, main, css, searchConsoleRoot, searchConsolePublic, publicRobots] = await Promise.all([
   readFile('index.html', 'utf8'),
   readFile('src/main.js', 'utf8'),
-  readFile('src/styles.css', 'utf8')
+  readFile('src/styles.css', 'utf8'),
+  readFile('googleb4eb5c2ae843f23f.html', 'utf8'),
+  readFile('public/googleb4eb5c2ae843f23f.html', 'utf8'),
+  readFile('public/robots.txt', 'utf8')
 ]);
 
 const failures = [];
@@ -36,6 +39,12 @@ if (!css.includes('@media (prefers-reduced-motion: reduce)')) {
   failures.push('Missing reduced-motion accessibility styles');
 }
 if (!html.includes('/src/main.js')) failures.push('Main JavaScript module is not loaded by index.html');
+if (searchConsoleRoot.trim() !== searchConsolePublic.trim()) {
+  failures.push('Google Search Console verification file differs between repository root and public/');
+}
+if (!publicRobots.includes('User-agent: *') || !publicRobots.includes('Allow: /')) {
+  failures.push('public/robots.txt must allow search-engine crawling');
+}
 
 if (failures.length) {
   console.error('TITAN QG smoke checks failed:');
