@@ -3,8 +3,10 @@ import { join } from 'node:path';
 
 const html = await readFile('dist/index.html', 'utf8');
 const base = '/TITAN-QG/';
-const css = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/gi)].map((match) => match[1]);
-const js = [...html.matchAll(/<script[^>]*type="module"[^>]*src="([^"]+)"/gi)].map((match) => match[1]);
+const tags = (pattern) => [...html.matchAll(pattern)].map((match) => match[0]);
+const attr = (tag, name) => tag.match(new RegExp(name + '=["\\x27]([^"\\x27]+)["\\x27]', 'i'))?.[1];
+const css = tags(/<link[^>]*>/gi).filter((tag) => attr(tag, 'rel') === 'stylesheet').map((tag) => attr(tag, 'href')).filter(Boolean);
+const js = tags(/<script[^>]*>/gi).filter((tag) => attr(tag, 'type') === 'module').map((tag) => attr(tag, 'src')).filter(Boolean);
 
 function localPath(url) {
   if (!url.startsWith(base)) throw new Error('Asset is not prefixed with ' + base + ': ' + url);
