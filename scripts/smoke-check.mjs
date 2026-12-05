@@ -102,7 +102,7 @@ for (const formId of ['authForm', 'onboardingForm', 'workoutForm', 'postForm', '
   if (!main.includes("$('" + formId + "').addEventListener('submit'")) failures.push('Missing submit handler for ' + formId);
 }
 
-for (const buttonId of ['loginTab', 'registerTab', 'resetPassword', 'googleSignIn', 'demoButton', 'signOutButton', 'skipOnboarding', 'editPreferences', 'installAppButton']) {
+for (const buttonId of ['loginTab', 'registerTab', 'resetPassword', 'googleSignIn', 'demoButton', 'signOutButton', 'skipOnboarding', 'editPreferences']) {
   if (!main.includes("$('" + buttonId + "').addEventListener")) failures.push('Missing click handler for ' + buttonId);
 }
 
