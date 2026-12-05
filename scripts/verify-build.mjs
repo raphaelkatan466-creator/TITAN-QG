@@ -1,10 +1,10 @@
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const html = await readFile('dist/index.html', 'utf8');
 const base = '/TITAN-QG/';
-const css = [...html.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map((m) => m[1]);
-const js = [...html.matchAll(/<script\\b[^>]*type=["']module["'][^>]*src=["']([^"']+)["'][^>]*><\\/script>/gi)].map((m) => m[1]);
+const css = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/gi)].map((match) => match[1]);
+const js = [...html.matchAll(/<script[^>]*type="module"[^>]*src="([^"]+)"/gi)].map((match) => match[1]);
 
 function localPath(url) {
   if (!url.startsWith(base)) throw new Error('Asset is not prefixed with ' + base + ': ' + url);
