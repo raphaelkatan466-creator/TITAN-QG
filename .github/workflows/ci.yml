@@ -1,0 +1,36 @@
+name: TITAN QG checks
+
+on:
+  push:
+    branches:
+      - main
+      - amelioration-ui-seo-2026
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check page structure and event bindings
+        run: npm run check
+      - name: Build production website
+        run: npm run build
+      - name: Verify SEO and Search Console files in dist
+        run: |
+          test -s dist/robots.txt
+          test -s dist/googleb4eb5c2ae843f23f.html
+          cmp googleb4eb5c2ae843f23f.html dist/googleb4eb5c2ae843f23f.html

@@ -5,6 +5,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
     function owns(uid) {
       return signedIn() && request.auth.uid == uid;
     }
@@ -19,6 +23,7 @@ service cloud.firestore {
         ])
         && (!('displayName' in request.resource.data)
           || (request.resource.data.displayName is string
+            && request.resource.data.displayName.size() >= 1
             && request.resource.data.displayName.size() <= 24))
         && (!('avatar' in request.resource.data)
           || (request.resource.data.avatar is string
@@ -62,9 +67,15 @@ service cloud.firestore {
       }
     }
 
+    // Temporary, read-only access for a user's legacy profile migration.
+    match /players/{uid} {
+      allow get: if owns(uid);
+      allow list, create, update, delete: if false;
+    }
+
     match /communityPosts/{postId} {
-      allow read: if signedIn();
-      allow create: if signedIn()
+      allow read: if verified();
+      allow create: if verified()
         && request.resource.data.keys().hasOnly([
           'authorId', 'authorName', 'content', 'createdAt'
         ])
@@ -77,8 +88,7 @@ service cloud.firestore {
         && request.resource.data.content.size() <= 400
         && request.resource.data.createdAt == request.time;
       allow update: if false;
-      allow delete: if signedIn()
-        && resource.data.authorId == request.auth.uid;
+      allow delete: if verified() && resource.data.authorId == request.auth.uid;
     }
   }
 }

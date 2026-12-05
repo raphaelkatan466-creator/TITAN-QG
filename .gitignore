@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vite/
+
+# Local Firebase / environment configuration
+.env
+.env.*
+!.env.example
+
+# Firebase local emulators and debug logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
