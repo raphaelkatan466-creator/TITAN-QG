@@ -6,6 +6,7 @@ on:
       - main
       - amelioration-ui-seo-2026
       - fix-github-pages-seo-sitemap-2026
+      - upgrade-pages-actions-node24
   pull_request:
     branches:
       - main
