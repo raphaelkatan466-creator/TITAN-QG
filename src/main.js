@@ -243,8 +243,9 @@ function saveLocalState() {
 
 async function saveProfile() {
   if (state.local) {
-    saveLocalState();
+    const saved = saveLocalState();
     renderStats();
+    if (!saved) throw new Error('La sauvegarde locale a échoué.');
     return;
   }
   if (!state.user || !db) throw new Error('Aucun compte Firebase actif.');
@@ -532,7 +533,13 @@ async function handleWorkoutSubmit(event) {
       });
       const previous = { ...state.profile };
       markDailyActivity();
-      await saveProfileWithRollback(previous);
+      const profileSaved = await saveProfileWithRollback(previous);
+      if (!profileSaved) {
+        $('workoutForm').reset();
+        $('workoutDuration').value = '20';
+        toast('Séance enregistrée, mais la série n’a pas pu être mise à jour.');
+        return;
+      }
     }
     $('workoutForm').reset();
     $('workoutDuration').value = '20';
