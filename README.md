@@ -19,7 +19,7 @@ Les XP et gemmes sont des éléments ludiques calculés par le navigateur. Ils n
 
 ## Prérequis
 
-- Node.js 22.12 ou plus récent.
+- Node.js 24.12 ou plus récent.
 - Un projet Firebase, par défaut titan-qg.
 - Firebase Authentication, Cloud Firestore et Firebase Hosting si tu souhaites utiliser la synchronisation cloud.
 
@@ -67,13 +67,13 @@ Le projet par défaut est titan-qg. Vérifie le projet cible avant le déploieme
 
 ## Référencement Google
 
-Le site fournit des titres et descriptions en français, les balises Open Graph, des données structurées WebSite, un fichier robots.txt et un sitemap.xml généré lors de la compilation.
+Le site fournit des titres et descriptions en français, les balises Open Graph, des données structurées WebSite, un fichier robots.txt et un sitemap.xml généré lors de la compilation. Le fichier Google Search Console googleb4eb5c2ae843f23f.html est conservé à la racine du dépôt et recopié dans public/ afin d'être inclus dans dist/ après compilation.
 
 Pour générer un sitemap avec l'URL correcte, configure VITE_SITE_URL avec l'adresse publique réelle du site, par exemple dans l'environnement de compilation :
 
    VITE_SITE_URL=https://ton-vrai-domaine.example npm run build
 
-Ne conserve pas cet exemple : remplace-le par l'adresse exacte déjà validée dans Google Search Console. Le générateur n'inscrit pas d'adresse supposée. Sans VITE_SITE_URL, il autorise l'exploration mais affiche un avertissement et ne fabrique pas de sitemap avec un faux domaine.
+Ne conserve pas cet exemple : remplace-le par l'adresse exacte déjà validée dans Google Search Console. Le générateur n'inscrit pas d'adresse supposée. Sans VITE_SITE_URL, il autorise l'exploration mais affiche un avertissement et ne fabrique pas de sitemap avec un faux domaine. Le titre, la description et le contenu public descriptif restent présents dans le HTML initial pour être accessibles sans attendre l'exécution de l'application.
 
 Après publication :
 1. Ouvre l'outil d'inspection d'URL de Google Search Console.
