@@ -29,3 +29,8 @@ jobs:
         run: npm run check
       - name: Build production website
         run: npm run build
+      - name: Verify SEO and Search Console files in dist
+        run: |
+          test -s dist/robots.txt
+          test -s dist/googleb4eb5c2ae843f23f.html
+          cmp googleb4eb5c2ae843f23f.html dist/googleb4eb5c2ae843f23f.html
