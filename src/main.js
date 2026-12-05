@@ -36,7 +36,13 @@ const state = {
   posts: [],
   stopWorkouts: null,
   stopPosts: null,
-  authFlowBusy: false
+  authFlowBusy: false,
+  selectedExercises: [],
+  exerciseQuery: '',
+  exerciseCategory: 'all',
+  favoritesOnly: false,
+  favorites: new Set(),
+  calendarDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1)
 };
 const LOCAL_KEY = 'titan-qg-local-v2';
 
@@ -156,6 +162,14 @@ function renderStats() {
   $('xpStat').textContent = String(xp);
   $('gemStat').textContent = String(Math.max(0, Number(profile.gems) || 0));
   $('streakStat').textContent = (Number(profile.streak) || 0) + ' j';
+  $('workoutCountStat').textContent = String(state.workouts.length);
+  $('durationStat').textContent = String(state.workouts.reduce((sum, item) => sum + Math.max(0, Number(item.durationMinutes) || 0), 0)) + ' min';
+  $('profileSessions').textContent = String(state.workouts.length);
+  $('profileXp').textContent = String(xp);
+  $('profileNamePreview').textContent = profile.displayName || 'Titan';
+  $('profileAvatarPreview').textContent = profile.avatar || 'T';
+  $('profileDisplayName').value = profile.displayName || 'Titan';
+  $('profileAvatar').value = profile.avatar || 'T';
 }
 
 function renderQuests() {
@@ -179,9 +193,15 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 }
 
+function workoutDate(workout) {
+  const value = workout.createdAt || workout.date;
+  const date = value && typeof value.toDate === 'function' ? value.toDate() : (value ? new Date(value) : null);
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
 function workoutMarkup(workout) {
   const note = workout.note ? '<p class="workout-note">' + escapeHTML(workout.note) + '</p>' : '';
-  return '<article class="workout-item"><div class="workout-icon" aria-hidden="true">↗</div><div class="workout-copy"><b>' + escapeHTML(workout.title) + '</b><small>' +
+  return '<article class="workout-item"><div class="workout-icon" aria-hidden="true">▤</div><div class="workout-copy"><b>' + escapeHTML(workout.title) + '</b><small>' +
     escapeHTML(formatDate(workout.createdAt || workout.date)) + ' · ' + escapeHTML(workout.durationMinutes) + ' min</small>' + note +
     '</div></article>';
 }
@@ -189,17 +209,106 @@ function workoutMarkup(workout) {
 function renderWorkouts() {
   const markup = state.workouts.length
     ? state.workouts.map(workoutMarkup).join('')
-    : '<p class="muted empty-state">Aucune séance enregistrée pour le moment.</p>';
-  $('recentWorkouts').innerHTML = markup;
+    : '<p class="muted empty-state">Aucune entrée pour le moment. Ajoute une première activité pour commencer ton journal.</p>';
+  $('recentWorkouts').innerHTML = state.workouts.length ? state.workouts.slice(0,4).map(workoutMarkup).join('') : markup;
   $('workoutHistory').innerHTML = markup;
+  $('workoutHistoryCount').textContent = state.workouts.length + (state.workouts.length > 1 ? ' entrées' : ' entrée');
+  renderCalendar();
+  renderActivityChart();
+  $('workoutCountStat').textContent = String(state.workouts.length);
+  $('durationStat').textContent = String(state.workouts.reduce((sum, item) => sum + Math.max(0, Number(item.durationMinutes) || 0), 0)) + ' min';
+}
+
+function renderSelectedExercises() {
+  const host = $('selectedExercises');
+  if (!state.selectedExercises.length) {
+    host.innerHTML = '<span class="empty-chip">Aucun mouvement sélectionné</span>';
+    return;
+  }
+  host.innerHTML = state.selectedExercises.map((id) => {
+    const exercise = EXERCISES.find((item) => item.id === id);
+    if (!exercise) return '';
+    return '<span class="selected-chip">' + escapeHTML(exercise.name) +
+      '<button type="button" data-remove-exercise="' + escapeHTML(id) + '" aria-label="Retirer ' + escapeHTML(exercise.name) + '">×</button></span>';
+  }).join('');
 }
 
 function renderExercises() {
-  $('exerciseList').innerHTML = EXERCISES.map((exercise, index) => {
-    return '<article class="exercise-item"><span class="exercise-number">0' + (index + 1) + '</span><div class="exercise-copy"><b>' +
-      escapeHTML(exercise.name) + '</b><p>' + escapeHTML(exercise.detail) + '</p><small>' +
-      escapeHTML(exercise.focus) + ' · ' + escapeHTML(exercise.duration) + '</small></div></article>';
+  const queryText = state.exerciseQuery.trim().toLocaleLowerCase('fr');
+  const filtered = EXERCISES.filter((exercise) => {
+    const haystack = [exercise.name, exercise.category, exercise.focus, exercise.equipment, exercise.detail].join(' ').toLocaleLowerCase('fr');
+    const matchesText = !queryText || haystack.includes(queryText);
+    const matchesCategory = state.exerciseCategory === 'all' || exercise.category === state.exerciseCategory;
+    const matchesFavorite = !state.favoritesOnly || state.favorites.has(exercise.id);
+    return matchesText && matchesCategory && matchesFavorite;
+  });
+  $('exerciseResultsCount').textContent = filtered.length + (filtered.length > 1 ? ' mouvements' : ' mouvement');
+  $('exerciseList').innerHTML = filtered.length ? filtered.map((exercise) => {
+    const isFavorite = state.favorites.has(exercise.id);
+    const alreadySelected = state.selectedExercises.includes(exercise.id);
+    const steps = exercise.steps.map((step) => '<li>' + escapeHTML(step) + '</li>').join('');
+    return '<article class="exercise-card">' +
+      '<div class="exercise-card-top"><div class="exercise-illustration ' + escapeHTML(exercise.tone) + '" aria-hidden="true">' + escapeHTML(exercise.icon) + '</div>' +
+      '<div class="exercise-meta"><span>' + escapeHTML(exercise.category) + '</span><span>' + escapeHTML(exercise.type) + '</span></div></div>' +
+      '<h3>' + escapeHTML(exercise.name) + '</h3><p class="exercise-focus">' + escapeHTML(exercise.focus) + '</p>' +
+      '<p>' + escapeHTML(exercise.detail) + '</p>' +
+      '<div class="exercise-card-actions"><button class="button button-outline" type="button" data-add-exercise="' + escapeHTML(exercise.id) + '">' +
+      (alreadySelected ? 'Ajouté ✓' : 'Ajouter au journal +') + '</button>' +
+      '<button class="favorite-toggle ' + (isFavorite ? 'active' : '') + '" type="button" data-favorite-exercise="' + escapeHTML(exercise.id) + '" aria-label="' + (isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris') + '" aria-pressed="' + String(isFavorite) + '">' + (isFavorite ? '★' : '☆') + '</button></div>' +
+      '<details class="exercise-details"><summary>Voir la fiche et les repères</summary><div class="exercise-detail-content">' +
+      '<div><h4>MATÉRIEL</h4><p>' + escapeHTML(exercise.equipment) + '</p></div>' +
+      '<div><h4>COMMENT EXPLORER LE MOUVEMENT</h4><ol>' + steps + '</ol></div>' +
+      '<div><h4>POINT DE VIGILANCE</h4><p>' + escapeHTML(exercise.avoid) + '</p></div>' +
+      '<div><h4>SÉCURITÉ</h4><p>' + escapeHTML(exercise.safety) + '</p></div>' +
+      '<div><h4>VARIANTE PLUS SIMPLE</h4><p>' + escapeHTML(exercise.variation) + '</p></div>' +
+      '</div></details></article>';
+  }).join('') : '<div class="panel empty-state"><b>Aucun mouvement trouvé.</b><p>Essaie un autre mot-clé ou enlève un filtre.</p></div>';
+}
+
+function renderActivityChart() {
+  const now = new Date();
+  const days = [];
+  const unique = new Set();
+  for (let offset = 6; offset >= 0; offset--) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset, 12);
+    const key = localDateKey(date);
+    const count = state.workouts.filter((workout) => {
+      const itemDate = workoutDate(workout);
+      return itemDate && localDateKey(itemDate) === key;
+    }).length;
+    if (count) unique.add(key);
+    days.push({ key, count, label: new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(date).replace('.', '') });
+  }
+  $('activeDaysStat').textContent = String(unique.size);
+  $('activityChart').innerHTML = days.map((day) => {
+    const height = day.count ? Math.min(90, 18 + day.count * 24) : 4;
+    return '<div class="chart-day"><div class="chart-bar-wrap"><div class="chart-bar" style="height:' + height + '%" title="' + day.count + ' entrée(s)"></div></div><span>' + escapeHTML(day.label) + '</span><small>' + day.count + '</small></div>';
   }).join('');
+}
+
+function renderCalendar() {
+  const year = state.calendarDate.getFullYear();
+  const month = state.calendarDate.getMonth();
+  $('calendarMonthLabel').textContent = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(state.calendarDate);
+  const firstDay = new Date(year, month, 1);
+  const offset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const entries = new Set(state.workouts.map((workout) => {
+    const date = workoutDate(workout);
+    return date ? localDateKey(date) : '';
+  }));
+  const todayKey = localDateKey();
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push('<span class="calendar-day empty" aria-hidden="true"></span>');
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day, 12);
+    const key = localDateKey(date);
+    const classes = ['calendar-day'];
+    if (key === todayKey) classes.push('today');
+    if (entries.has(key)) classes.push('has-entry');
+    cells.push('<span class="' + classes.join(' ') + '" title="' + day + (entries.has(key) ? ' · entrée enregistrée' : '') + '">' + day + '</span>');
+  }
+  $('calendarGrid').innerHTML = cells.join('');
 }
 
 function renderPosts() {
@@ -223,6 +332,7 @@ function renderApp() {
   renderStats();
   renderQuests();
   renderWorkouts();
+  renderSelectedExercises();
   renderExercises();
   renderPosts();
 }
@@ -277,6 +387,7 @@ function startCloudListeners() {
   state.stopWorkouts = onSnapshot(workoutsQuery, (snapshot) => {
     state.workouts = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
     renderWorkouts();
+    renderStats();
   }, (error) => {
     console.error('Workout listener:', error);
     toast('Impossible de charger le journal. Vérifie les règles Firestore.');
@@ -508,16 +619,17 @@ async function handleWorkoutSubmit(event) {
   event.preventDefault();
   const title = $('workoutTitle').value.trim();
   const durationMinutes = Number($('workoutDuration').value);
-  const note = $('workoutNote').value.trim();
+  const personalNote = $('workoutNote').value.trim();
   if (!title || !Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 300) {
-    toast('Vérifie le titre et la durée de ta séance.');
+    toast('Vérifie le titre et la durée de ton entrée.');
     return;
   }
-  const entry = {
-    title: title.slice(0, 60),
-    durationMinutes,
-    note: note.slice(0, 240)
-  };
+  const selectedNames = state.selectedExercises
+    .map((id) => EXERCISES.find((item) => item.id === id)?.name)
+    .filter(Boolean);
+  const exerciseNote = selectedNames.length ? 'Mouvements : ' + selectedNames.join(', ') : '';
+  const storedNote = [personalNote, exerciseNote].filter(Boolean).join(' · ').slice(0, 240);
+  const entry = { title: title.slice(0, 60), durationMinutes, note: storedNote };
   try {
     if (state.local) {
       state.workouts.unshift({ ...entry, date: new Date().toISOString() });
@@ -526,7 +638,7 @@ async function handleWorkoutSubmit(event) {
       renderWorkouts();
       renderStats();
     } else {
-      if (!state.user) throw new Error('Connecte-toi pour enregistrer ta séance.');
+      if (!state.user) throw new Error('Connecte-toi pour enregistrer ton entrée.');
       await addDoc(collection(db, 'users', state.user.uid, 'workouts'), {
         ...entry,
         createdAt: serverTimestamp()
@@ -537,13 +649,16 @@ async function handleWorkoutSubmit(event) {
       if (!profileSaved) {
         $('workoutForm').reset();
         $('workoutDuration').value = '20';
-        toast('Séance enregistrée, mais la série n’a pas pu être mise à jour.');
+        toast('Entrée enregistrée, mais la série n’a pas pu être mise à jour.');
         return;
       }
     }
     $('workoutForm').reset();
     $('workoutDuration').value = '20';
-    toast('Séance enregistrée dans ton journal.');
+    state.selectedExercises = [];
+    renderSelectedExercises();
+    renderExercises();
+    toast('Entrée ajoutée à ton journal.');
   } catch (error) {
     console.error(error);
     toast('Enregistrement impossible. Vérifie ta connexion et les règles Firestore.');
@@ -622,6 +737,91 @@ $('questList').addEventListener('click', (event) => {
 $('postContent').addEventListener('input', (event) => {
   $('postCount').textContent = event.target.value.length + ' / 400';
 });
+
+$('exerciseSearch').addEventListener('input', (event) => {
+  state.exerciseQuery = event.target.value || '';
+  renderExercises();
+});
+$('exerciseCategoryFilter').addEventListener('change', (event) => {
+  state.exerciseCategory = event.target.value || 'all';
+  renderExercises();
+});
+$('favoritesOnly').addEventListener('click', () => {
+  state.favoritesOnly = !state.favoritesOnly;
+  $('favoritesOnly').setAttribute('aria-pressed', String(state.favoritesOnly));
+  $('favoritesOnly').textContent = state.favoritesOnly ? '★ Favoris affichés' : '☆ Favoris uniquement';
+  renderExercises();
+});
+$('exerciseList').addEventListener('click', (event) => {
+  const favoriteButton = event.target.closest('[data-favorite-exercise]');
+  if (favoriteButton) {
+    const id = favoriteButton.dataset.favoriteExercise;
+    if (state.favorites.has(id)) state.favorites.delete(id);
+    else state.favorites.add(id);
+    try { localStorage.setItem('titan-qg-favorites-v1', JSON.stringify([...state.favorites])); } catch (error) {
+      console.warn('Could not save local favorites:', error);
+    }
+    renderExercises();
+    return;
+  }
+  const addButton = event.target.closest('[data-add-exercise]');
+  if (addButton) {
+    const id = addButton.dataset.addExercise;
+    if (!state.selectedExercises.includes(id)) {
+      state.selectedExercises.push(id);
+      renderSelectedExercises();
+      renderExercises();
+      toast('Mouvement ajouté à ta prochaine entrée.');
+    } else {
+      toast('Ce mouvement est déjà sélectionné.');
+    }
+  }
+});
+$('selectedExercises').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-remove-exercise]');
+  if (!button) return;
+  state.selectedExercises = state.selectedExercises.filter((id) => id !== button.dataset.removeExercise);
+  renderSelectedExercises();
+  renderExercises();
+});
+$('clearSelectedExercises').addEventListener('click', () => {
+  state.selectedExercises = [];
+  renderSelectedExercises();
+  renderExercises();
+});
+$('calendarPrev').addEventListener('click', () => {
+  state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() - 1, 1);
+  renderCalendar();
+});
+$('calendarNext').addEventListener('click', () => {
+  state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + 1, 1);
+  renderCalendar();
+});
+$('profileForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const displayName = $('profileDisplayName').value.trim();
+  const avatar = $('profileAvatar').value;
+  if (displayName.length < 2 || displayName.length > 24) {
+    toast('Le pseudo doit contenir entre 2 et 24 caractères.');
+    return;
+  }
+  const previous = { ...state.profile };
+  state.profile.displayName = displayName;
+  state.profile.avatar = avatar;
+  try {
+    if (!state.local && state.user) await updateProfile(state.user, { displayName });
+    const saved = await saveProfileWithRollback(previous);
+    if (saved) {
+      renderStats();
+      toast('Profil mis à jour.');
+    }
+  } catch (error) {
+    state.profile = previous;
+    renderStats();
+    toast('Impossible de mettre à jour le profil.');
+    console.error(error);
+  }
+});
 document.querySelectorAll('.nav-tab').forEach((button) => {
   button.addEventListener('click', () => switchTab(button.dataset.tab));
 });
@@ -630,7 +830,16 @@ document.querySelectorAll('[data-open-tab]').forEach((button) => {
 });
 
 configureSEO();
+try {
+  const savedFavorites = JSON.parse(localStorage.getItem('titan-qg-favorites-v1') || '[]');
+  state.favorites = new Set(Array.isArray(savedFavorites) ? savedFavorites.filter((id) => EXERCISES.some((item) => item.id === id)) : []);
+} catch (error) {
+  state.favorites = new Set();
+}
 renderExercises();
+renderCalendar();
+renderActivityChart();
+renderSelectedExercises();
 setAuthMode('login');
 setView(false);
 if (firebaseReady && auth) {

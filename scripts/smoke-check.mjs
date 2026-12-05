@@ -49,6 +49,26 @@ if (!publicRobots.includes('https://raphaelkatan466-creator.github.io/TITAN-QG/s
   failures.push('public/robots.txt is missing the absolute sitemap URL');
 }
 
+const exerciseData = await readFile('src/data.js', 'utf8');
+for (const requiredId of [
+  'exerciseSearch', 'exerciseCategoryFilter', 'favoritesOnly', 'selectedExercises',
+  'calendarGrid', 'activityChart', 'recentWorkouts', 'profileForm'
+]) {
+  if (!ids.includes(requiredId)) failures.push('Missing refonte interface element: ' + requiredId);
+}
+for (const feature of [
+  'data-add-exercise', 'data-favorite-exercise', 'renderCalendar',
+  'renderActivityChart', 'profileForm'
+]) {
+  if (!main.includes(feature)) failures.push('Missing refonte interaction: ' + feature);
+}
+for (const category of ['Haut du corps', 'Dos & posture', 'Bas du corps', 'Centre du corps', 'Mobilité', 'Récupération']) {
+  if (!exerciseData.includes(category)) failures.push('Missing exercise category: ' + category);
+}
+if (!exerciseData.includes('safety:') || !exerciseData.includes('variation:')) {
+  failures.push('Exercise cards must include safety and easier-variation guidance');
+}
+
 const viteConfig = await readFile('vite.config.js', 'utf8');
 if (!viteConfig.includes("base: '/TITAN-QG/'")) {
   failures.push('Vite base path must match the GitHub Pages project URL');
