@@ -39,6 +39,8 @@ if (!css.includes('@media (prefers-reduced-motion: reduce)')) {
   failures.push('Missing reduced-motion accessibility styles');
 }
 if (!html.includes('/src/main.js')) failures.push('Main JavaScript module is not loaded by index.html');
+if (!html.includes('href="/src/styles.css"')) failures.push('Stylesheet must be linked independently from JavaScript');
+if (main.includes("import './styles.css'")) failures.push('CSS must not depend on the JavaScript entry module');
 if (searchConsoleRoot.trim() !== searchConsolePublic.trim()) {
   failures.push('Google Search Console verification file differs between repository root and public/');
 }
