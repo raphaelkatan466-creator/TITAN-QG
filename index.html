@@ -3,51 +3,76 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d18">
-  <meta name="description" content="TITAN QG est ton espace personnel pour suivre tes séances, découvrir des routines adaptables et avancer à ton rythme, sans comparaison.">
+  <meta name="theme-color" content="#11100e">
+  <meta name="description" content="TITAN QG — ton espace personnel pour découvrir les mouvements, organiser tes séances et garder une trace de ta pratique sportive.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="googlebot" content="index,follow">
-  <title>TITAN QG — Journal d'entraînement et progression personnelle</title>
+  <title>TITAN QG — Training space & journal sportif</title>
   <link rel="canonical" id="canonicalUrl">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="TITAN QG">
-  <meta property="og:title" content="TITAN QG — Journal d'entraînement et progression personnelle">
-  <meta property="og:description" content="Organise tes séances, garde une trace de tes efforts et avance à ton rythme avec TITAN QG.">
+  <meta property="og:title" content="TITAN QG — Training space & journal sportif">
+  <meta property="og:description" content="Découvre des mouvements, organise tes séances et conserve tes repères dans ton espace sportif personnel.">
   <meta property="og:url" id="ogUrl" content="">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="TITAN QG — Progression personnelle">
-  <meta name="twitter:description" content="Un espace simple pour organiser tes séances et suivre tes progrès à ton rythme.">
+  <meta name="twitter:title" content="TITAN QG — Training space">
+  <meta name="twitter:description" content="Ton espace personnel pour organiser tes séances et découvrir les mouvements.">
 </head>
 <body id="top">
   <a class="skip-link" href="#mainContent">Aller au contenu principal</a>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="TITAN QG, accueil"><span class="brand-mark">T</span><span>TITAN <b>QG</b></span></a>
-    <div class="topbar-right"><span id="connectionStatus" class="connection-status">Initialisation…</span><button id="signOutButton" class="button button-quiet" type="button" hidden>Déconnexion</button></div>
+    <a class="brand" href="#top" aria-label="TITAN QG, accueil">
+      <span class="brand-mark" aria-hidden="true"><i></i><b></b><i></i></span>
+      <span class="brand-word">TITAN <strong>QG</strong><small>TRAINING SPACE</small></span>
+    </a>
+    <div class="topbar-right">
+      <span id="connectionStatus" class="connection-status">Initialisation…</span>
+      <button id="signOutButton" class="button button-quiet" type="button" hidden>Quitter le QG</button>
+    </div>
   </header>
 
   <main id="mainContent" class="page-shell">
     <section id="authView" class="auth-layout">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse-dot"></span> TON ESPACE. TON RYTHME.</p>
-        <h1>Construis ta progression,<br><span>sans te comparer.</span></h1>
-        <p class="hero-description">TITAN QG réunit au même endroit ton journal d'entraînement, des idées de routines faciles à adapter et un espace pour échanger avec une communauté bienveillante.</p>
-        <div class="hero-points">
-          <div><span class="point-icon">01</span><span>Un suivi personnel et privé</span></div>
-          <div><span class="point-icon">02</span><span>Des séances adaptables à ton niveau</span></div>
-          <div><span class="point-icon">03</span><span>Une communauté basée sur l'entraide</span></div>
+      <div class="hero-copy" data-reveal>
+        <div class="hero-image">
+          <img src="https://images.unsplash.com/photo-1775993167571-cd1ff4cadada?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixid=NHwxMjA3fDA%3D&amp;ixlib=rb-4.1.0&amp;q=60&amp;w=3000" alt="Salle de sport contemporaine avec équipements de musculation" fetchpriority="high">
+          <div class="hero-image-shade"></div>
+          <div class="hero-image-label"><span class="live-dot"></span> TON ESPACE SPORTIF</div>
+          <div class="hero-content">
+            <p class="eyebrow"><span class="eyebrow-line"></span> FORCE · TECHNIQUE · RÉGULARITÉ</p>
+            <h1>LA SALLE DE SPORT<br><em>COMMENCE ICI.</em></h1>
+            <p class="hero-description">Découvre les mouvements, prépare tes séances et garde tes repères. Un espace clair pour apprendre et avancer à ton rythme.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#authHeading">Entrer dans mon QG <span aria-hidden="true">↗</span></a>
+              <a class="button button-glass" href="#publicInfoHeading">Découvrir le concept</a>
+            </div>
+            <div class="hero-footnote"><span>01</span> UN ESPACE PERSONNEL, SANS COMPARAISON</div>
+          </div>
         </div>
-        <div class="hero-note"><span class="hero-note-icon">✦</span><span>Pas de classement des corps ni de pression : chacun avance à sa façon.</span></div>
+        <div class="hero-quick-points">
+          <div><span class="quick-icon">▤</span><span><b>Ton journal</b><small>Retrouve tes séances</small></span></div>
+          <div><span class="quick-icon">✳</span><span><b>Bibliothèque</b><small>Comprends les mouvements</small></span></div>
+          <div><span class="quick-icon">↗</span><span><b>Ta progression</b><small>Garde tes propres repères</small></span></div>
+        </div>
       </div>
-      <section class="panel auth-panel" aria-labelledby="authHeading">
-        <div class="auth-tabs"><button id="loginTab" class="auth-tab active" type="button">Connexion</button><button id="registerTab" class="auth-tab" type="button">Créer un compte</button></div>
-        <div class="panel-heading"><p class="eyebrow">ACCÈS AU QG</p><h2 id="authHeading">Content de te revoir.</h2><p id="authSubheading" class="muted">Connecte-toi pour retrouver ton espace.</p></div>
+
+      <section class="panel auth-panel" aria-labelledby="authHeading" data-reveal>
+        <div class="auth-kicker"><span class="auth-kicker-mark">T</span><span>ACCÈS AU QG<small>ESPACE MEMBRE</small></span></div>
+        <div class="auth-tabs">
+          <button id="loginTab" class="auth-tab active" type="button">Connexion</button>
+          <button id="registerTab" class="auth-tab" type="button">Créer un compte</button>
+        </div>
+        <div class="panel-heading">
+          <p class="eyebrow">BIENVENUE CHEZ TITAN</p>
+          <h2 id="authHeading">Content de te revoir.</h2>
+          <p id="authSubheading" class="muted">Connecte-toi pour retrouver ton espace personnel.</p>
+        </div>
         <form id="authForm">
           <label id="nameField" class="field" hidden for="displayName">Pseudo
             <input id="displayName" name="displayName" type="text" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo">
@@ -58,104 +83,177 @@
           <label class="field" for="password">Mot de passe
             <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères minimum">
           </label>
-          <button id="authSubmit" class="button button-primary button-wide" type="submit">Se connecter <span>→</span></button>
+          <button id="authSubmit" class="button button-primary button-wide" type="submit">Se connecter <span>↗</span></button>
         </form>
-        <div class="auth-helpers"><button id="resetPassword" class="text-button" type="button">Mot de passe oublié ?</button><button id="googleSignIn" class="button button-outline button-wide" type="button"><span class="google-g">G</span> Continuer avec Google</button></div>
+        <div class="auth-helpers">
+          <button id="resetPassword" class="text-button" type="button">Mot de passe oublié ?</button>
+          <button id="googleSignIn" class="button button-outline button-wide" type="button"><span class="google-g">G</span> Continuer avec Google</button>
+        </div>
         <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
-        <div class="divider"><span>ou</span></div>
-        <button id="demoButton" class="button button-quiet button-wide" type="button">Essayer en mode local</button>
-        <p class="tiny-note">Le mode local reste sur cet appareil. La synchronisation cloud nécessite la configuration Firebase du projet.</p>
+        <div class="divider"><span>OU</span></div>
+        <button id="demoButton" class="button button-quiet button-wide" type="button">Explorer en mode local <span>→</span></button>
+        <p class="tiny-note">Le mode local conserve les données sur cet appareil. La synchronisation cloud nécessite une configuration Firebase valide.</p>
+        <div class="auth-security"><span>◈</span> JOURNAL PERSONNEL · DONNÉES PRIVÉES</div>
       </section>
     </section>
 
     <section id="publicInfo" class="public-info" aria-labelledby="publicInfoHeading">
-      <div class="public-intro"><p class="eyebrow">DÉCOUVRIR TITAN QG</p><h2 id="publicInfoHeading">Un journal sportif simple, pensé pour durer.</h2><p>TITAN QG est une application web de suivi personnel. Elle aide à organiser ses habitudes, noter ses séances et garder ses repères dans un espace lisible sur ordinateur, tablette et mobile.</p></div>
-      <div class="feature-grid">
-        <article class="feature-card"><span class="feature-icon">↗</span><h3>Journal de séances</h3><p>Enregistre le nom, la durée et une note sur chaque séance. Retrouve ensuite ton historique dans ton espace personnel.</p></article>
-        <article class="feature-card"><span class="feature-icon">◇</span><h3>Petits objectifs</h3><p>Des défis quotidiens axés sur le mouvement, la récupération et les habitudes positives. Tu peux les adapter à ton quotidien.</p></article>
-        <article class="feature-card"><span class="feature-icon">◎</span><h3>Routines adaptables</h3><p>Découvre des idées simples de mobilité, de stabilité et de mouvement doux, sans matériel spécialisé obligatoire.</p></article>
-        <article class="feature-card"><span class="feature-icon">✦</span><h3>Échanges bienveillants</h3><p>Le salon communautaire permet aux membres connectés de poser des questions, partager des astuces et s'encourager.</p></article>
+      <div class="section-intro" data-reveal>
+        <div><p class="eyebrow">LE QG EN QUELQUES MOTS</p><h2 id="publicInfoHeading">UN ESPACE POUR<br><em>COMPRENDRE ET S'ORGANISER.</em></h2></div>
+        <p>TITAN QG réunit une bibliothèque de mouvements, un journal personnel et des outils simples pour conserver ses repères. Pas de compétition : chacun choisit ce qui lui convient.</p>
       </div>
-      <section class="faq-section" aria-labelledby="faqHeading">
-        <div><p class="eyebrow">QUESTIONS FRÉQUENTES</p><h2 id="faqHeading">À savoir avant de commencer</h2></div>
-        <div class="faq-grid">
-          <article><h3>TITAN QG est-il gratuit ?</h3><p>Le projet est conçu pour utiliser les services Firebase disposant d'un quota gratuit. Les services et limites exacts dépendent de la configuration du projet.</p></article>
-          <article><h3>Faut-il créer un compte ?</h3><p>Tu peux essayer le mode local sans compte. Pour synchroniser ton journal et participer au salon communautaire, une connexion Firebase sera nécessaire.</p></article>
-          <article><h3>Mes séances sont-elles publiques ?</h3><p>Le journal personnel est réservé à ton compte. Seuls les messages que tu publies volontairement dans le salon sont visibles par les autres membres connectés.</p></article>
-          <article><h3>Faut-il suivre un programme strict ?</h3><p>Non. Les routines et petits objectifs sont des idées facultatives. Fais des pauses et choisis uniquement les activités qui te conviennent.</p></article>
-        </div>
+      <div class="feature-grid">
+        <article class="feature-card feature-card-wide" data-reveal>
+          <div class="feature-art feature-art-library"><span>01</span><b>LIBRARY</b><i>✳</i></div>
+          <div class="feature-copy"><p class="eyebrow">APPRENDRE</p><h3>La bibliothèque de mouvements</h3><p>Des fiches illustrées pour découvrir les groupes musculaires, le matériel et les repères de technique.</p></div>
+        </article>
+        <article class="feature-card" data-reveal>
+          <div class="feature-art feature-art-journal"><span>02</span><b>LOGBOOK</b><i>▤</i></div>
+          <div class="feature-copy"><p class="eyebrow">CONSERVER</p><h3>Ton journal sportif</h3><p>Note une séance, ajoute des exercices et retrouve ton historique.</p></div>
+        </article>
+        <article class="feature-card" data-reveal>
+          <div class="feature-art feature-art-progress"><span>03</span><b>PROGRESS</b><i>↗</i></div>
+          <div class="feature-copy"><p class="eyebrow">VISUALISER</p><h3>Des repères personnels</h3><p>Des statistiques calculées à partir de tes entrées, sans classement ni comparaison.</p></div>
+        </article>
+      </div>
+      <section class="public-note" data-reveal>
+        <span class="public-note-icon">✦</span>
+        <div><b>Le bon rythme est le tien.</b><p>Les fiches sont pédagogiques et les objectifs facultatifs. Prends conseil auprès d'un adulte de confiance ou d'un professionnel qualifié pour toute question sur la pratique sportive.</p></div>
       </section>
     </section>
 
     <section id="appView" hidden>
-      <section class="welcome-row">
-        <div><p class="eyebrow"><span class="pulse-dot"></span> ESPACE PERSONNEL</p><h1>Bienvenue, <span id="userName">Titan</span>.</h1><p class="muted">Avance à ton rythme. Chaque séance compte.</p></div>
-        <div class="level-card"><span class="level-label">NIVEAU <b id="levelValue">1</b></span><div class="xp-track"><div id="xpBar" class="xp-fill"></div></div><small id="xpText">0 / 200 XP</small></div>
+      <section class="welcome-row" data-reveal>
+        <div class="welcome-copy">
+          <p class="eyebrow"><span class="live-dot"></span> TON ESPACE PERSONNEL</p>
+          <h1>BIENVENUE AU <em>QG.</em></h1>
+          <p class="muted">Salut <strong id="userName">Titan</strong> — voici tes repères du moment.</p>
+        </div>
+        <div class="level-card">
+          <div class="level-card-top"><span class="level-label">TON NIVEAU</span><b class="level-value" id="levelValue">1</b></div>
+          <div class="xp-track"><div id="xpBar" class="xp-fill"></div></div>
+          <small id="xpText">0 / 200 XP</small>
+        </div>
       </section>
 
       <nav class="main-nav" aria-label="Navigation principale">
-        <button class="nav-tab active" type="button" data-tab="dashboard" aria-controls="panel-dashboard" aria-selected="true">Vue d'ensemble</button>
-        <button class="nav-tab" type="button" data-tab="training" aria-controls="panel-training" aria-selected="false">Entraînement</button>
-        <button class="nav-tab" type="button" data-tab="community" aria-controls="panel-community" aria-selected="false">Communauté</button>
+        <button class="nav-tab active" type="button" data-tab="dashboard" aria-controls="panel-dashboard" aria-selected="true"><span>▦</span> Aperçu</button>
+        <button class="nav-tab" type="button" data-tab="exercises" aria-controls="panel-exercises" aria-selected="false"><span>✳</span> Exercices</button>
+        <button class="nav-tab" type="button" data-tab="journal" aria-controls="panel-journal" aria-selected="false"><span>▤</span> Journal & séances</button>
+        <button class="nav-tab" type="button" data-tab="community" aria-controls="panel-community" aria-selected="false"><span>◎</span> Communauté</button>
+        <button class="nav-tab" type="button" data-tab="profile" aria-controls="panel-profile" aria-selected="false"><span>◉</span> Profil</button>
       </nav>
 
       <section id="panel-dashboard" class="tab-panel">
-        <div class="stats-grid">
-          <article class="stat-card"><span class="stat-icon">✦</span><span class="stat-label">XP personnel</span><strong id="xpStat">0</strong><small>Progression enregistrée</small></article>
-          <article class="stat-card"><span class="stat-icon">◇</span><span class="stat-label">Gemmes</span><strong id="gemStat">0</strong><small>Récompenses de l'espace</small></article>
-          <article class="stat-card"><span class="stat-icon">↗</span><span class="stat-label">Série active</span><strong id="streakStat">0 j</strong><small>Sans obligation de performance</small></article>
+        <div class="dashboard-banner" data-reveal>
+          <div class="dashboard-banner-copy"><p class="eyebrow">TON TABLEAU DE BORD</p><h2>TES REPÈRES.<br><em>TON PARCOURS.</em></h2><p>Un aperçu simple de ce que tu as choisi d'enregistrer.</p><button class="button button-primary" type="button" data-open-tab="journal">Ouvrir mon journal <span>↗</span></button></div>
+          <div class="dashboard-banner-art" aria-hidden="true"><span class="banner-ring"></span><span class="banner-number">T<span>QG</span></span><span class="banner-caption">TRAINING / LOGBOOK / PROGRESS</span></div>
         </div>
-        <div class="content-grid">
-          <section class="panel">
-            <div class="section-heading"><div><p class="eyebrow">PETITS OBJECTIFS</p><h2>Défis du jour</h2></div><span class="soft-tag">À ton rythme</span></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">TES STATISTIQUES</p><h2>Vue d'ensemble</h2></div><span class="soft-tag">Données personnelles</span></div>
+        <div class="stats-grid">
+          <article class="stat-card stat-card-primary"><span class="stat-icon">▤</span><span class="stat-label">Séances enregistrées</span><strong id="workoutCountStat">0</strong><small>Dans ton journal</small></article>
+          <article class="stat-card"><span class="stat-icon">◷</span><span class="stat-label">Temps consigné</span><strong id="durationStat">0 min</strong><small>Durée déclarée</small></article>
+          <article class="stat-card"><span class="stat-icon">✳</span><span class="stat-label">XP personnel</span><strong id="xpStat">0</strong><small>Points ludiques</small></article>
+          <article class="stat-card"><span class="stat-icon">◇</span><span class="stat-label">Gemmes</span><strong id="gemStat">0</strong><small>Récompenses du QG</small></article>
+          <article class="stat-card"><span class="stat-icon">↗</span><span class="stat-label">Série active</span><strong id="streakStat">0 j</strong><small>Sans obligation de rythme</small></article>
+          <article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Jours consignés</span><strong id="activeDaysStat">0</strong><small>Sur les 7 derniers jours</small></article>
+        </div>
+        <div class="dashboard-lower">
+          <section class="panel chart-panel" data-reveal>
+            <div class="section-heading"><div><p class="eyebrow">VUE HEBDOMADAIRE</p><h3>Ton activité consignée</h3></div><span class="chart-caption">7 derniers jours</span></div>
+            <div id="activityChart" class="activity-chart" role="img" aria-label="Graphique des séances enregistrées sur les sept derniers jours"></div>
+            <p class="tiny-note">Le graphique compte uniquement les entrées de ton journal. Il ne mesure pas l'intensité ni la qualité d'une activité.</p>
+          </section>
+          <section class="panel quest-panel" data-reveal>
+            <div class="section-heading"><div><p class="eyebrow">PETITS PAS</p><h3>Défis facultatifs</h3></div><span class="soft-tag">À ton rythme</span></div>
             <div id="questList" class="quest-list"></div>
-            <p class="tiny-note">Les points sont ludiques et gérés côté application ; ils ne constituent pas une mesure sportive certifiée.</p>
+            <p class="tiny-note">Ces objectifs sont ludiques. Le repos et les pauses font aussi partie d'une pratique équilibrée.</p>
           </section>
-          <section class="panel">
-            <div class="section-heading"><div><p class="eyebrow">TON HISTORIQUE</p><h2>Dernières séances</h2></div></div>
-            <div id="recentWorkouts" class="workout-list"><p class="muted">Aucune séance enregistrée pour le moment.</p></div>
-            <button class="button button-outline button-wide" type="button" data-open-tab="training">Ouvrir mon journal</button>
-          </section>
+        </div>
+        <div class="quick-links">
+          <button class="quick-link" type="button" data-open-tab="exercises"><span>✳</span><b>Explorer les exercices</b><i>→</i></button>
+          <button class="quick-link" type="button" data-open-tab="journal"><span>▤</span><b>Ajouter une séance</b><i>→</i></button>
+          <button class="quick-link" type="button" data-open-tab="profile"><span>◉</span><b>Modifier mon profil</b><i>→</i></button>
         </div>
       </section>
 
-      <section id="panel-training" class="tab-panel" hidden>
-        <div class="section-heading section-heading-large"><div><p class="eyebrow">BOUGER EN CONFIANCE</p><h2>Entraînement & journal</h2><p class="muted">Choisis des mouvements adaptés et prends des pauses. La régularité ne doit jamais passer avant ton bien-être.</p></div></div>
-        <div class="training-grid">
-          <section class="panel"><div class="section-heading"><div><p class="eyebrow">IDÉES DE SÉANCE</p><h3>Routine modulable</h3></div></div><div id="exerciseList" class="exercise-list"></div></section>
-          <section class="panel">
-            <div class="section-heading"><div><p class="eyebrow">GARDER UNE TRACE</p><h3>Ajouter une séance</h3></div></div>
+      <section id="panel-exercises" class="tab-panel" hidden>
+        <div class="page-title-row" data-reveal><div><p class="eyebrow">EXPLORER · COMPRENDRE · ADAPTER</p><h2>LA BIBLIOTHÈQUE<br><em>DES MOUVEMENTS.</em></h2><p class="muted">Des fiches pédagogiques pour comprendre les mouvements, le matériel et les repères de sécurité.</p></div><div class="library-stamp"><span>QG</span><small>EXERCISE<br>LIBRARY</small></div></div>
+        <div class="library-tools panel">
+          <label class="search-field" for="exerciseSearch"><span>⌕</span><input id="exerciseSearch" type="search" placeholder="Rechercher un mouvement, un groupe, du matériel…"></label>
+          <label class="select-field" for="exerciseCategoryFilter"><span>Catégorie</span><select id="exerciseCategoryFilter"><option value="all">Toutes les catégories</option><option value="Haut du corps">Haut du corps</option><option value="Dos & posture">Dos & posture</option><option value="Bas du corps">Bas du corps</option><option value="Centre du corps">Centre du corps</option><option value="Mobilité">Mobilité</option><option value="Récupération">Récupération</option></select></label>
+          <button id="favoritesOnly" class="button button-outline favorite-filter" type="button" aria-pressed="false">☆ Favoris uniquement</button>
+        </div>
+        <div class="library-results"><span id="exerciseResultsCount">0 mouvements</span><span>Fiches illustrées · Repères de sécurité</span></div>
+        <div id="exerciseList" class="exercise-grid"></div>
+        <div class="safety-strip"><span>!</span><p><b>À retenir</b> : découvre les mouvements sans te mettre la pression. Adapte-les à tes possibilités, évite toute douleur et demande conseil à une personne qualifiée pour apprendre une technique nouvelle.</p></div>
+      </section>
+
+      <section id="panel-journal" class="tab-panel" hidden>
+        <div class="page-title-row" data-reveal><div><p class="eyebrow">NOTER · RETROUVER · ORGANISER</p><h2>TON JOURNAL<br><em>DE SÉANCES.</em></h2><p class="muted">Conserve une trace de tes activités et des exercices que tu as découverts.</p></div><div class="library-stamp"><span>LOG</span><small>PERSONAL<br>RECORD</small></div></div>
+        <div class="journal-layout">
+          <section class="panel builder-panel" data-reveal>
+            <div class="section-heading"><div><p class="eyebrow">NOUVELLE ENTRÉE</p><h3>Ajouter au journal</h3></div><span class="panel-symbol">＋</span></div>
+            <p class="builder-help">Tu peux ajouter des mouvements depuis la bibliothèque. Ils apparaîtront ici avant l'enregistrement.</p>
+            <div class="selected-exercises-wrap"><div class="selected-heading"><span>MOUVEMENTS SÉLECTIONNÉS</span><button id="clearSelectedExercises" class="text-button" type="button">Effacer</button></div><div id="selectedExercises" class="selected-exercises"><span class="empty-chip">Aucun mouvement sélectionné</span></div></div>
             <form id="workoutForm" class="stack-form">
-              <label class="field" for="workoutTitle">Nom de la séance<input id="workoutTitle" maxlength="60" required placeholder="Ex. Mobilité et renforcement doux"></label>
+              <label class="field" for="workoutTitle">Nom de l'entrée<input id="workoutTitle" maxlength="60" required placeholder="Ex. Séance découverte"></label>
               <label class="field" for="workoutDuration">Durée approximative (minutes)<input id="workoutDuration" type="number" min="1" max="300" required value="20"></label>
-              <label class="field" for="workoutNote">Note personnelle (facultatif)<textarea id="workoutNote" rows="3" maxlength="240" placeholder="Comment tu t'es senti ?"></textarea></label>
-              <button class="button button-primary button-wide" type="submit">Enregistrer la séance <span>→</span></button>
+              <label class="field" for="workoutNote">Note personnelle (facultatif)<textarea id="workoutNote" rows="3" maxlength="240" placeholder="Une remarque, un ressenti, une idée à retenir…"></textarea></label>
+              <button class="button button-primary button-wide" type="submit">Enregistrer dans mon journal <span>↗</span></button>
             </form>
-            <p class="tiny-note">Ton journal est privé. En mode Firebase, il est associé à ton compte.</p>
+            <p class="tiny-note">Les entrées sont privées et associées à ton compte, ou conservées sur cet appareil en mode local.</p>
+          </section>
+          <section class="panel calendar-panel" data-reveal>
+            <div class="section-heading"><div><p class="eyebrow">CALENDRIER PERSONNEL</p><h3 id="calendarMonthLabel">Ce mois-ci</h3></div><div class="calendar-controls"><button id="calendarPrev" class="icon-button" type="button" aria-label="Mois précédent">‹</button><button id="calendarNext" class="icon-button" type="button" aria-label="Mois suivant">›</button></div></div>
+            <div class="calendar-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+            <div id="calendarGrid" class="calendar-grid" aria-label="Calendrier des entrées enregistrées"></div>
+            <div class="calendar-legend"><span></span> Une entrée enregistrée ce jour-là</div>
           </section>
         </div>
-        <section class="panel journal-panel"><div class="section-heading"><div><p class="eyebrow">TES REPÈRES</p><h3>Journal complet</h3></div></div><div id="workoutHistory" class="workout-list"><p class="muted">Ton historique apparaîtra ici.</p></div></section>
+        <section class="panel journal-history" data-reveal>
+          <div class="section-heading"><div><p class="eyebrow">HISTORIQUE</p><h3>Toutes tes entrées</h3></div><span id="workoutHistoryCount" class="soft-tag">0 entrée</span></div>
+          <div id="workoutHistory" class="workout-list"><p class="muted">Ton historique apparaîtra ici.</p></div>
+        </section>
       </section>
 
       <section id="panel-community" class="tab-panel" hidden>
-        <div class="section-heading section-heading-large"><div><p class="eyebrow">ÉCHANGER AVEC RESPECT</p><h2>Le salon TITAN</h2><p class="muted">Partage une astuce, une question ou une petite victoire. Pas de jugement ni de comparaison physique.</p></div></div>
+        <div class="page-title-row" data-reveal><div><p class="eyebrow">ÉCHANGER AVEC RESPECT</p><h2>LE SALON<br><em>TITAN.</em></h2><p class="muted">Un espace pour partager des astuces, poser une question et s'encourager.</p></div><div class="library-stamp"><span>◎</span><small>COMMUNITY<br>BOARD</small></div></div>
         <div class="community-grid">
-          <section class="panel">
-            <div class="section-heading"><div><p class="eyebrow">PRENDRE LA PAROLE</p><h3>Publier un message</h3></div></div>
+          <section class="panel" data-reveal>
+            <div class="section-heading"><div><p class="eyebrow">PRENDRE LA PAROLE</p><h3>Publier un message</h3></div><span class="panel-symbol">＋</span></div>
             <form id="postForm" class="stack-form">
-              <label class="field" for="postContent">Ton message<textarea id="postContent" rows="5" maxlength="400" required placeholder="Un conseil utile, une question, un encouragement..."></textarea></label>
-              <div class="field-footer"><span id="postCount" class="tiny-note">0 / 400</span><button class="button button-primary" type="submit">Publier <span>→</span></button></div>
+              <label class="field" for="postContent">Ton message<textarea id="postContent" rows="5" maxlength="400" required placeholder="Une question, une astuce utile, un encouragement…"></textarea></label>
+              <div class="field-footer"><span id="postCount" class="tiny-note">0 / 400</span><button class="button button-primary" type="submit">Publier <span>↗</span></button></div>
             </form>
             <p class="tiny-note">Ne partage pas d'informations personnelles. Les publications sont visibles par les membres connectés.</p>
           </section>
-          <section class="panel"><div class="section-heading"><div><p class="eyebrow">EN DIRECT</p><h3>Derniers messages</h3></div><span class="live-tag">LIVE</span></div><div id="communityFeed" class="community-feed"><p class="muted">Connexion au salon…</p></div></section>
+          <section class="panel" data-reveal>
+            <div class="section-heading"><div><p class="eyebrow">DERNIÈRES PUBLICATIONS</p><h3>Le fil du QG</h3></div><span class="live-tag">LIVE</span></div>
+            <div id="communityFeed" class="community-feed"><p class="muted">Connexion au salon…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-profile" class="tab-panel" hidden>
+        <div class="page-title-row" data-reveal><div><p class="eyebrow">TON ESPACE · TES PRÉFÉRENCES</p><h2>MON <em>PROFIL.</em></h2><p class="muted">Gère les informations visibles dans ton espace personnel.</p></div><div class="library-stamp"><span>◉</span><small>MEMBER<br>AREA</small></div></div>
+        <div class="profile-layout">
+          <section class="panel profile-card" data-reveal><div class="profile-avatar" id="profileAvatarPreview">T</div><p class="eyebrow">MEMBRE TITAN QG</p><h3 id="profileNamePreview">Titan</h3><p class="muted">Ton espace personnel, tes repères.</p><div class="profile-mini-stats"><div><b id="profileSessions">0</b><span>SÉANCES</span></div><div><b id="profileXp">0</b><span>XP</span></div></div></section>
+          <section class="panel" data-reveal><div class="section-heading"><div><p class="eyebrow">PERSONNALISATION</p><h3>Mes informations</h3></div></div>
+            <form id="profileForm" class="stack-form">
+              <label class="field" for="profileDisplayName">Pseudo<input id="profileDisplayName" maxlength="24" minlength="2" required></label>
+              <label class="field" for="profileAvatar">Avatar<select id="profileAvatar"><option value="T">Monogramme T</option><option value="⚡">Éclair</option><option value="✳">Étoile</option><option value="◈">Diamant</option><option value="◎">Cercle</option></select></label>
+              <button class="button button-primary" type="submit">Enregistrer mon profil <span>↗</span></button>
+            </form>
+            <p class="tiny-note">Ton pseudo et ton avatar sont les seules informations de profil modifiables ici. Ne publie jamais de données personnelles.</p>
+          </section>
         </div>
       </section>
     </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
 
-  <footer class="footer"><span>TITAN QG</span><span>Progression personnelle · Respect · Bien-être</span></footer>
+  <footer class="footer"><span class="footer-brand">TITAN QG <i>TRAINING SPACE</i></span><span>Apprendre · S'organiser · Avancer à son rythme</span><a href="#top">Retour en haut ↑</a></footer>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
